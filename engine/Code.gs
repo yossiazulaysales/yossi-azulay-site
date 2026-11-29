@@ -37,6 +37,7 @@ function run() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try {
+    try { processLeads_(); } catch (err) { Logger.log('leads: ' + err); }
     const events = loadEvents_();
     syncCalendar_(events);
     syncFolders_(events);
@@ -97,6 +98,75 @@ function loadEvents_() {
   }).filter(Boolean);
 }
 
+/* ================= 0. פנייה מהאתר -> כרטיס לקוח + מייל לינקים =================
+   האתר שומר פנייה ב-leads וקורא למנוע מיד. המנוע "תופס" את הפנייה (פעם אחת בלבד),
+   פותח כרטיס לקוח ב-events ושולח ללקוח מייל עם קישור לסרטונים, בשפה שלו. */
+const VIDEOS_URL = 'https://yossi-azulay.com/videos/';
+const MAIL_T = {
+  he: {s: 'יוסי אזולאי · תודה על הפנייה', hi: n => 'שלום ' + n + ',', l: [
+    'תודה שפניתם אלינו — זה כבוד גדול עבורנו להיות חלק מהאירוע המיוחד שלכם.',
+    'מצרפים כאן מבחר קטעי וידאו מהופעות, שייתנו לכם תחושה של הסגנון והאווירה שלנו:'],
+    e: ['אשמח לתאם שיחת טלפון, לעבור יחד על הפרטים ולתת לכם את כל המידע הרלוונטי לאירוע.', 'מחכה לשיחה,', 'איתמר לשנסקי']},
+  en: {s: 'Yossi Azulay · Thank you for your inquiry', hi: n => 'Dear ' + n + ',', l: [
+    'Thank you for contacting us — we\'re honored to be considered for your special event.',
+    'Please find below a selection of video clips showcasing performances that will give you a sense of our style and atmosphere:'],
+    e: ['I\'d be happy to arrange a phone call to discuss the details and provide all the relevant information for your event.', 'Looking forward to speaking with you,', 'Itamar Lashansky']},
+  fr: {s: 'Yossi Azulay · Merci pour votre demande', hi: n => 'Bonjour ' + n + ',', l: [
+    'Merci de nous avoir contactés — c\'est un honneur d\'être envisagés pour votre événement.',
+    'Vous trouverez ci-dessous une sélection de vidéos de nos prestations, qui vous donneront une idée de notre style et de notre ambiance :'],
+    e: ['Je serais ravi d\'organiser un appel téléphonique pour discuter des détails et vous donner toutes les informations utiles pour votre événement.', 'Au plaisir d\'échanger avec vous,', 'Itamar Lashansky']},
+  es: {s: 'Yossi Azulay · Gracias por su consulta', hi: n => 'Estimado/a ' + n + ':', l: [
+    'Gracias por contactarnos — es un honor que nos tengan en cuenta para su evento especial.',
+    'A continuación encontrará una selección de videos de nuestras actuaciones, que le darán una idea de nuestro estilo y ambiente:'],
+    e: ['Con gusto coordinaré una llamada para hablar de los detalles y darle toda la información relevante para su evento.', 'Quedo a la espera de hablar con usted,', 'Itamar Lashansky']}
+};
+function sendLinksMail_(to, name, lang) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to || '')) return false;
+  const T = MAIL_T[lang] || MAIL_T.en, rtl = lang === 'he';
+  const link = VIDEOS_URL + (lang && lang !== 'he' ? '?lang=' + lang : '');
+  const nm = String(name || '').trim() || (rtl ? 'לכם' : '');
+  const body = [T.hi(nm), '', T.l[0], T.l[1], link, '', T.e[0], '', T.e[1], T.e[2]].join('\n');
+  const p = s => '<p style="margin:0 0 14px">' + esc_(s) + '</p>';
+  const html = '<div dir="' + (rtl ? 'rtl' : 'ltr') + '" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;text-align:' + (rtl ? 'right' : 'left') + '">' +
+    p(T.hi(nm)) + p(T.l[0]) + p(T.l[1]) +
+    '<p style="margin:0 0 18px"><a href="' + link + '" style="color:#9a7b2f;font-weight:bold">' + link + '</a></p>' +
+    p(T.e[0]) + '<p style="margin:0">' + esc_(T.e[1]) + '<br>' + esc_(T.e[2]) + '</p></div>';
+  MailApp.sendEmail({to, subject: T.s, body, htmlBody: html, name: 'Yossi Azulay', replyTo: OWNER_EMAIL});
+  return true;
+}
+function newId_() { return 'E' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36); }
+function processLeads_(onlyId) {
+  const docs = onlyId ? [fsReq_('get', '/leads/' + onlyId)].filter(Boolean) : fsList_('leads');
+  let count = null;
+  docs.forEach(d => {
+    const id = d.name.split('/').pop(), f = d.fields || {}, l = {};
+    Object.keys(f).forEach(k => l[k] = fromVal_(f[k]));
+    if (l.status !== 'new' || l.eventId) return;
+    try {   // תפיסה אטומית: מצליחה רק אם אף אחד לא נגע בפנייה בינתיים
+      fsReq_('patch', '/leads/' + id + '?updateMask.fieldPaths=status&updateMask.fieldPaths=claimedBy&currentDocument.updateTime=' + encodeURIComponent(d.updateTime),
+        {fields: {status: {stringValue: 'work'}, claimedBy: {stringValue: 'engine'}}});
+    } catch (_) { return; }
+    if (count === null) count = fsList_('events').length;
+    const lang = l.lang || 'he', he = lang === 'he';
+    const created = String(l.createdAt || new Date().toISOString());
+    const createdOn = Utilities.formatDate(new Date(created), TZ, 'yyyy-MM-dd');
+    const at = Utilities.formatDate(new Date(), TZ, 'HH:mm');
+    const e = {id: newId_(), clientNo: 'C-' + (1001 + count++), quoteNo: '', contractNo: '', client: l.name || '—', couple: l.names || '',
+      ctype: he ? 'private' : 'abroad', etype: l.etype || 'wedding', date: l.date || '', hours: '', venue: '', city: l.loc || '',
+      country: he ? 'ישראל' : '', phone: l.phone || '', email: l.email || '', lang, source: 'form', team: 'yossi', status: 'lead',
+      contract: 'none', music: '', sound: '', suppliers: [], createdOn, fromLink: l.source === 'link' || undefined,
+      notes: [l.heard ? 'שמעו עלינו: ' + l.heard : '', l.notes || ''].filter(Boolean).join(' · '),
+      log: [{t: l.source === 'link' ? 'נפתחה מטופס פרטי האירוע (קישור אישי)' : 'נפתחה מטופס באתר', at}]};
+    let mailed = false;
+    try { mailed = sendLinksMail_(e.email, e.client, lang); } catch (err) { e.log.unshift({t: 'מייל הלינקים לא נשלח: ' + String(err).slice(0, 80), at}); }
+    if (mailed) { e.linksMailedOn = createdOn; e.log.unshift({t: 'נשלח ללקוח מייל עם קישור לסרטונים', at}); }
+    const j = JSON.stringify(e), now = new Date().toISOString();
+    fsReq_('patch', '/events/' + e.id + '?currentDocument.exists=false', {fields: {data: {stringValue: j}, client: {stringValue: e.client},
+      status: {stringValue: 'lead'}, date: {stringValue: e.date}, updatedAt: {timestampValue: now}}});
+    fsMerge_('/leads/' + id, {eventId: e.id});
+  });
+}
+
 /* ================= עזרים ================= */
 function money_(n, cur) { return n ? Number(n).toLocaleString('en-US') + ' ' + (CUR[cur] || '₪') : ''; }
 function day_(iso) { return Utilities.parseDate(iso, TZ, 'yyyy-MM-dd'); }
@@ -111,7 +181,8 @@ function idx_(e) { return ORDER.indexOf(e.status); }
 function calText_(e) {
   const d = e.doc || {}, q = e.quote || {}, p = e.pay || {};
   const where = e.venue || e.city || '';
-  const title = [STAGE[e.status] || e.status, ETYPE[e.etype] || '', where ? 'ב"' + where + '"' : '', e.client || '', e.phone || ''].filter(Boolean).join(' · ');
+  const opt = ['lead', 'checking', 'quote', 'contract', 'deposit'].indexOf(e.status) >= 0;
+  const title = [opt ? 'אופציה' : '', STAGE[e.status] || e.status, ETYPE[e.etype] || '', where ? 'ב"' + where + '"' : '', e.client || '', e.phone || ''].filter(Boolean).join(' · ');
   const fee = q.basePrice || d.fee || '';
   const times = [d.startTime && 'התחלת אירוע ' + d.startTime, d.showTime && 'מופע ' + d.showTime, d.endTime && 'סיום ' + d.endTime, e.hours].filter(Boolean).join(' · ');
   const dep = p.deposit || {}, bal = p.balance || {};
@@ -136,7 +207,8 @@ function calText_(e) {
     ['הערות', e.notes],
   ].filter(x => x[1]).map(x => x[0] + ': ' + x[1]);
   lines.push('', 'במערכת: ' + CRM_URL);
-  return {title, desc: lines.join('\n'), loc: [e.venue, e.city, e.country].filter(Boolean).join(', ')};
+  const color = isSide_(e) ? CalendarApp.EventColor.GRAY : opt ? CalendarApp.EventColor.YELLOW : CalendarApp.EventColor.GREEN;
+  return {title, desc: lines.join('\n'), loc: [e.venue, e.city, e.country].filter(Boolean).join(', '), color};
 }
 function syncCalendar_(events) {
   const cal = CalendarApp.getDefaultCalendar();
@@ -147,16 +219,17 @@ function syncCalendar_(events) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) return;
     seen[e._id] = 1;
     const t = calText_(e);
-    const h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [t.title, t.desc, t.loc, e.date].join('|'), Utilities.Charset.UTF_8));
+    const h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [t.title, t.desc, t.loc, e.date, t.color].join('|'), Utilities.Charset.UTF_8));
     const m = map[e._id];
     if (m && m.h === h) return;
     let ce = null;
     if (m && m.c) { try { ce = cal.getEventById(m.c); } catch (_) {} }
     if (!ce) ce = cal.createAllDayEvent(t.title, day_(e.date), {description: t.desc, location: t.loc});
     else { ce.setTitle(t.title); ce.setDescription(t.desc); ce.setLocation(t.loc); ce.setAllDayDate(day_(e.date)); }
+    try { ce.setColor(t.color); } catch (_) {}
     map[e._id] = {c: ce.getId(), h};
   });
-  Object.keys(map).forEach(id => {        // אירוע שנמחק מהמערכת נמחק גם מהיומן (רק אירועים שהמנוע יצר)
+  if (events.length) Object.keys(map).forEach(id => {        // אירוע שנמחק מהמערכת נמחק גם מהיומן (רק אירועים שהמנוע יצר)
     if (seen[id]) return;
     try { const ce = cal.getEventById(map[id].c); if (ce) ce.deleteEvent(); } catch (_) {}
     delete map[id];
@@ -200,6 +273,39 @@ function syncFolders_(events) {
     done[e._id] = name;
   });
   P.setProperty('foldersLinked', JSON.stringify(done));
+  if (!events.length) return;               // כרטיס שנמחק מהמערכת: התיקייה שלו עוברת לפח (אפשר לשחזר 30 יום)
+  const ids = {}; events.forEach(e => ids[e._id] = 1);
+  const fm = JSON.parse(P.getProperty('folders') || '{}');
+  let ch = false;
+  Object.keys(fm).forEach(id => {
+    if (ids[id]) return;
+    try { DriveApp.getFolderById(fm[id]).setTrashed(true); } catch (_) {}
+    try { fsReq_('delete', '/engine/' + id); } catch (_) {}
+    delete fm[id]; delete done[id]; ch = true;
+  });
+  if (ch) { P.setProperty('folders', JSON.stringify(fm)); P.setProperty('foldersLinked', JSON.stringify(done)); }
+}
+
+/* ================= ניקוי לקוחות בדיקה (הרצה ידנית אחת) =================
+   listEvents מציג את כל הכרטיסים. cleanupTests מוחק את כרטיסי הבדיקה, את הפניות שלהם ואת האזור האישי;
+   ההרצה הבאה של run מוחקת מהיומן ומעבירה את התיקיות לפח. */
+function listEvents() { loadEvents_().forEach(e => Logger.log([e._id, e.client, e.status, e.date].join(' | '))); }
+const TEST_NAMES = ['פנייה חדשה', 'בדיקה – דנה ואורי', 'בדיקה – משפחת לוי', 'בדיקה – Cohen (פריז)', 'בדיקה – פנייה ראשונה למערכת'];
+function cleanupTests() {
+  const gone = {};
+  loadEvents_().forEach(e => { if (TEST_NAMES.indexOf(String(e.client || '').trim()) >= 0 || /^בדיקה/.test(String(e.client || '').trim())) { gone[e._id] = 1; fsReq_('delete', '/events/' + e._id); Logger.log('נמחק: ' + e.client); } });
+  fsList_('portal').forEach(d => { const id = fromVal_((d.fields || {}).eventId); if (gone[id]) fsReq_('delete', '/' + d.name.split('/documents/')[1]); });
+  fsList_('leads').forEach(d => { const f = d.fields || {}, id = fromVal_(f.eventId), n = String(fromVal_(f.name) || '');
+    if (gone[id] || /בדיקה/.test(n)) fsReq_('delete', '/' + d.name.split('/documents/')[1]); });
+  const P = PropertiesService.getScriptProperties(), cal = CalendarApp.getDefaultCalendar();   // יומן ותיקיות: ישירות, גם אם לא נשארו כרטיסים
+  const gm = JSON.parse(P.getProperty('gcal') || '{}'), fm = JSON.parse(P.getProperty('folders') || '{}'), dn = JSON.parse(P.getProperty('foldersLinked') || '{}');
+  Object.keys(gone).forEach(id => {
+    if (gm[id]) { try { const ce = cal.getEventById(gm[id].c); if (ce) ce.deleteEvent(); } catch (_) {} delete gm[id]; }
+    if (fm[id]) { try { DriveApp.getFolderById(fm[id]).setTrashed(true); } catch (_) {} delete fm[id]; delete dn[id]; }
+    try { fsReq_('delete', '/engine/' + id); } catch (_) {}
+  });
+  P.setProperty('gcal', JSON.stringify(gm)); P.setProperty('folders', JSON.stringify(fm)); P.setProperty('foldersLinked', JSON.stringify(dn));
+  Logger.log('נמחקו ' + Object.keys(gone).length + ' כרטיסי בדיקה');
 }
 
 /* ================= קליטת קבצים (Web App) =================
@@ -209,6 +315,12 @@ function syncFolders_(events) {
 function doPost(req) {
   try {
     const b = JSON.parse(req.postData.contents);
+    if (b.lead) {        // האתר מודיע על פנייה חדשה: פותחים כרטיס ושולחים מייל מיד
+      const lock = LockService.getScriptLock();
+      if (!lock.tryLock(20000)) return json_({ok: false, error: 'busy'});
+      try { processLeads_(String(b.lead).replace(/[^\w-]/g, '')); } finally { lock.releaseLock(); }
+      return json_({ok: true});
+    }
     let eventId = null, who = '';
     if (b.auth && b.auth.idToken) {
       const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API_KEY,

@@ -1844,6 +1844,8 @@ function toStore(e){
   return o;
 }
 function fromStore(o){
+  if (!o.quote) o.quote = q('chuppah', o.lang && o.lang !== 'he' ? {basePrice:0, feeMode:true, cur:'EUR', abroad:true, soundPrice:0} : {basePrice:0, feeMode:true});   // כרטיס שהמנוע פתח
+  if (!o.pay) o.pay = pay();
   for (const [k, at] of DAYF) if (o[at]) o[k] = daysSince(o[at]);
   return o;
 }
@@ -1906,6 +1908,9 @@ window.addEventListener('beforeunload', saveAll);
 
 /* ---------- website inquiries -> new events on the board ---------- */
 async function claimLead(id, l){
+  /* המנוע פותח את הכרטיס ושולח את המייל. המערכת נכנסת רק אם המנוע לא טיפל בפנייה תוך 15 דקות */
+  const t = l.createdAt && l.createdAt.toDate ? l.createdAt.toDate().getTime() : 0;
+  if (!t || Date.now() - t < 15*60e3) return;
   const ok = await runTransaction(db, async tx => {
     const ref = doc(db, 'leads', id), snap = await tx.get(ref);
     if (!snap.exists() || snap.data().status !== 'new' || snap.data().eventId) return false;

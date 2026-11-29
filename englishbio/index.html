@@ -217,6 +217,12 @@ form.f{display:grid;gap:22px;color:#231812}
 .fsteps li{border-top:2px solid #d6ccbc;padding-top:10px;color:#9a8a7a;font-size:15px}
 .fsteps li .cap{display:block;font-size:11.5px;margin-bottom:2px}
 .fsteps li.on{border-color:#231812;color:#231812}
+.ptrack{list-style:none;margin:26px 0 4px;padding:0;display:grid;gap:0;max-width:340px}
+.ptrack li{display:flex;align-items:center;gap:14px;color:#9a8a7a;font-size:15.5px;position:relative;padding:0 0 18px}
+.ptrack li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:15px;top:32px;bottom:2px;width:1px;background:#d6ccbc}
+.ptrack b{flex:0 0 31px;height:31px;border-radius:50%;border:1px solid #cdbfa9;display:grid;place-items:center;font-weight:500;font-size:13.5px;background:transparent}
+.ptrack li.on{color:#231812}.ptrack li.on b{background:#231812;border-color:#231812;color:#efe6da}
+.ptrack li.done b{background:#b08d3e;border-color:#b08d3e;color:#fff}
 .fsteps li.done{border-color:#b48a56;color:#8a5c2e}
 .sfoot{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center;padding:14px max(5vw,16px);font-size:13px;background:#1a120d;color:#a8988a}
 .sfoot a{text-decoration:none}.sfoot a:hover{color:#e6cc9c}
@@ -1140,10 +1146,16 @@ function siteView(){
   else fields=`<label for="f-heard"><span>${esc(t.f.heard)} <span class="req">*</span></span><small>${esc(t.f.heard_s)}</small><input id="f-heard" name="heard" required value="${v('heard','')}"></label>
    <label for="f-names">${esc(t.f.names)}<input id="f-names" name="names" value="${v('names','')}"></label>
    <label for="f-notes">${esc(t.f.notes)}<small>${esc(t.f.notes_s)}</small><textarea id="f-notes" name="notes" rows="2">${v('notes','')}</textarea></label>`;
+  const DT=window.__DETAILS?{he:{k:'מזל טוב',t:'פרטי האירוע',s:'כדי שנוכל לשלוח לכם את כל הפרטים לאירוע, נשמח שתמלאו את הטופס. זה הצעד הראשון בתהליך שלנו יחד.',tr:['פרטי האירוע','הצעת מחיר','טופס הזמנה','האירוע שלכם'],ok:'קיבלנו, תודה!',oks:'הפרטים נכנסו לתיק האירוע שלכם. בשלב הבא נשלח לכם הצעת מחיר מסודרת.'},
+   en:{k:'Mazal Tov',t:'Event Details',s:'Please fill out this form so we can send you all the details regarding your event. This is the first step of our process together.',tr:['Event details','Quote','Booking form','Your event'],ok:'Thank you, we got it!',oks:'Your details are now in your event file. Next, we will send you a detailed quote.'},
+   fr:{k:'Mazal Tov',t:'Détails de l’événement',s:'Merci de remplir ce formulaire afin que nous puissions vous envoyer tous les détails concernant votre événement. C’est la première étape de notre parcours ensemble.',tr:['Détails','Devis','Bon de réservation','Votre événement'],ok:'Merci, c’est bien reçu !',oks:'Vos informations sont dans votre dossier. Prochaine étape : nous vous enverrons un devis détaillé.'},
+   es:{k:'Mazal Tov',t:'Detalles del evento',s:'Complete este formulario para que podamos enviarle todos los detalles de su evento. Es el primer paso de nuestro proceso juntos.',tr:['Detalles','Presupuesto','Formulario de reserva','Su evento'],ok:'¡Gracias, lo recibimos!',oks:'Sus datos ya están en el expediente de su evento. A continuación le enviaremos un presupuesto detallado.'}}[lang]:null;
   body=`<section class="page ivory2"><div class="inner intake">
-  <div><div class="no cap"><i></i>${esc(x.form)}</div><h2>${esc(t.form_t)}</h2><p class="lead">${esc(t.form_s)}</p>
-   <div class="chan"><a href="${WA}">${IC.wa}<span>${esc(t.chan[0])} · <bdi dir="ltr">${PHONE}</bdi></span></a><div>${IC.mail}<span>Yossiazulaysales@gmail.com</span></div></div></div>
-  ${S.formDone?`<div class="okbox"><div class="ital" style="margin:0">${esc(x.form)}</div><h3>${esc(t.ok_t)}</h3><p>${esc(t.ok_s)}</p><div class="row" style="margin-top:14px;gap:16px"><a class="btn-gold cap" href="${waInquiry()}" target="_blank" rel="noopener">${IC.wa} ${esc(({he:'לשלוח גם בוואטסאפ',en:'Also send on WhatsApp',fr:'Envoyer aussi sur WhatsApp',es:'Enviar también por WhatsApp'})[lang])}</a></div></div>`:
+  ${DT?`<div><div class="no cap"><i></i>${esc(DT.k)}</div><h2>${esc(DT.t)}</h2><p class="lead">${esc(DT.s)}</p>
+   <ol class="ptrack">${DT.tr.map((s,i)=>`<li class="${i===0?(S.formDone?'done':'on'):''}"><b>${i+1}</b><span>${esc(s)}</span></li>`).join('')}</ol>
+   <div class="chan">`:`<div><div class="no cap"><i></i>${esc(x.form)}</div><h2>${esc(t.form_t)}</h2><p class="lead">${esc(t.form_s)}</p>
+   <div class="chan">`}<a href="${WA}">${IC.wa}<span>${esc(t.chan[0])} · <bdi dir="ltr">${PHONE}</bdi></span></a><div>${IC.mail}<span>Yossiazulaysales@gmail.com</span></div></div></div>
+  ${S.formDone?`<div class="okbox"><div class="ital" style="margin:0">${esc(DT?DT.k:x.form)}</div><h3>${esc(DT?DT.ok:t.ok_t)}</h3><p>${esc(DT?DT.oks:t.ok_s)}</p><div class="row" style="margin-top:14px;gap:16px"><a class="btn-gold cap" href="${waInquiry()}" target="_blank" rel="noopener">${IC.wa} ${esc(({he:'לשלוח גם בוואטסאפ',en:'Also send on WhatsApp',fr:'Envoyer aussi sur WhatsApp',es:'Enviar también por WhatsApp'})[lang])}</a></div></div>`:
   `<form class="f" id="intake" novalidate>
    <ol class="fsteps">${steps.map((s,i)=>`<li class="${i+1===st?'on':i+1<st?'done':''}"><span class="cap">${esc(x.no)} ${i+1}</span>${esc(s)}</li>`).join('')}</ol>
    ${fields}
@@ -1651,7 +1663,7 @@ function render(){
  if(S.view==='portal'&&S.ptab==='contract')initSig();
 }
 function go(v){if(location.hash!=='#'+v)location.hash=v;else{S.view=v;render()}window.scrollTo(0,0)}
-function fromHash(){const h=location.hash.slice(1);if(!h&&window.__START&&!fromHash.done){fromHash.done=1;if(window.__LANG)S.lang=window.__LANG;S.view='site';S.page=window.__START;render();return}if(h.startsWith('site-')&&PAGES.includes(h.slice(5))&&h!=='site-producer'){S.view='site';S.page=h.slice(5)}else{S.view='site';if(S.view==='site'&&h==='site')S.page='home'}render()}
+function fromHash(){const h=location.hash.slice(1);if(!h&&window.__START&&!fromHash.done){fromHash.done=1;if(window.__LANG&&!/[?&]lang=/.test(location.search))S.lang=window.__LANG;S.view='site';S.page=window.__START;render();return}if(h.startsWith('site-')&&PAGES.includes(h.slice(5))&&h!=='site-producer'){S.view='site';S.page=h.slice(5)}else{S.view='site';if(S.view==='site'&&h==='site')S.page='home'}render()}
 window.addEventListener('hashchange',fromHash);
 
 /* signature */
@@ -1760,11 +1772,11 @@ document.addEventListener('submit',e=>{
  for(const k of need)if(!String(d[k]||'').trim()){toast(t.f.req+': '+t.f[k]);return}
  if(S.fstep<3){S.fstep++;render();return}
  const ty=ETYPES[d.etype]?(ETYPES[d.etype].he||d.etype):(d.etype||'');
- const body={_subject:'פנייה חדשה מהאתר: '+(d.name||'')+' · '+(d.date||''),_template:'table',_captcha:'false','שפה':S.lang,'סוג אירוע':ty,'תאריך':d.date||'','מקום':d.loc||'','שם':d.name||'','טלפון':d.phone||'','מייל':d.email||'','שמעו עלינו':d.heard||'','שמות':d.names||'','הערות':d.notes||''};
+ const body={_subject:(window.__DETAILS?'טופס פרטי אירוע: ':'פנייה חדשה מהאתר: ')+(d.name||'')+' · '+(d.date||''),_template:'table',_captcha:'false','שפה':S.lang,'סוג אירוע':ty,'תאריך':d.date||'','מקום':d.loc||'','שם':d.name||'','טלפון':d.phone||'','מייל':d.email||'','שמעו עלינו':d.heard||'','שמות':d.names||'','הערות':d.notes||''};
  if(d.email)body._replyto=d.email;
  const btn=e.target.querySelector('button[type=submit]');if(btn)btn.disabled=true;
  const mail=fetch('https://formsubmit.co/ajax/Yossiazulaysales@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}).then(r=>r.json().then(j=>{if(!r.ok||String(j.success)==='false')throw 0;return 1}));
- const store=window.ydbSaveLead?window.ydbSaveLead({lang:S.lang,etype:d.etype||'wedding',date:d.date||'',loc:d.loc||'',name:d.name||'',phone:d.phone||'',email:d.email||'',heard:d.heard||'',names:d.names||'',notes:d.notes||''}):Promise.reject(0);
+ const store=window.ydbSaveLead?window.ydbSaveLead({source:window.__DETAILS?'link':'site',lang:S.lang,etype:d.etype||'wedding',date:d.date||'',loc:d.loc||'',name:d.name||'',phone:d.phone||'',email:d.email||'',heard:d.heard||'',names:d.names||'',notes:d.notes||''}):Promise.reject(0);
  Promise.allSettled([mail,store]).then(rs=>{if(rs.some(r=>r.status==='fulfilled')){S.formDone=true;render();window.scrollTo(0,0)}else{if(btn)btn.disabled=false;toast(({he:'השליחה לא הצליחה. אפשר לשלוח לנו בוואטסאפ',en:'Sending failed. Please message us on WhatsApp',fr:'Échec de l’envoi. Écrivez-nous sur WhatsApp',es:'No se pudo enviar. Escríbanos por WhatsApp'})[S.lang]);window.open(waInquiry(),'_blank')}});
 });
 document.addEventListener('input',e=>{
@@ -1812,7 +1824,8 @@ fromHash();
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyBQg7PvR6yxFbU_Lkpd4MvAq88fROldjZ0",authDomain:"yossi-azulay.firebaseapp.com",projectId:"yossi-azulay",storageBucket:"yossi-azulay.firebasestorage.app",messagingSenderId:"884186379961",appId:"1:884186379961:web:9d6559a66c97fc7ead8d68"}));
-window.ydbSaveLead=d=>addDoc(collection(db,'leads'),Object.assign({},d,{status:'new',source:'site',createdAt:serverTimestamp()}));
+const ENGINE='https://script.google.com/macros/s/AKfycbxgf-vyvWs3TWF9I361Bhh0WOLfWL4Xn4k3Tt8r9B40dE4xtprB8vE2yoAaJmeUGicQLw/exec';
+window.ydbSaveLead=d=>addDoc(collection(db,'leads'),Object.assign({source:'site'},d,{status:'new',createdAt:serverTimestamp()})).then(ref=>{fetch(ENGINE,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({lead:ref.id}),keepalive:true}).catch(()=>{});return ref});
 </script>
 </body>
 </html>
