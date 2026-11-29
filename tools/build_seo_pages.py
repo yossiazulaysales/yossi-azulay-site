@@ -30,15 +30,6 @@ for path, start, lang, title, desc in PAGES:
     d = root/path; d.mkdir(exist_ok=True)
     (d/'index.html').write_text(s, encoding='utf-8')
     urls.append(path + '/')
-# personal "event details" form for clients who did not come through the site (not indexed, not in the sitemap)
-for lang in ['he','en','fr','es']:
-    s = src.replace('<head>', '<head>\n<base href="/">\n<meta name="robots" content="noindex">', 1)
-    t = {'he':'פרטי האירוע | יוסי אזולאי','en':'Event Details | Yossi Azulay','fr':'Détails de l’événement | Yossi Azulay','es':'Detalles del evento | Yossi Azulay'}[lang]
-    s = re.sub(r'<title>.*?</title>', f'<title>{html.escape(t)}</title>', s, 1, flags=re.S)
-    s = s.replace('<html lang="he" dir="rtl">', f'<html lang="{lang}" dir="{"rtl" if lang=="he" else "ltr"}">', 1)
-    s = s.replace('</head>', f'<script>window.__START="booking";window.__LANG={lang!r};window.__DETAILS=true</script>\n</head>', 1)
-    d = root/('details' if lang=='he' else f'details/{lang}'); d.mkdir(parents=True, exist_ok=True)
-    (d/'index.html').write_text(s, encoding='utf-8')
 (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join(f'  <url><loc>{SITE}/{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
 print('built', len(PAGES), 'pages + sitemap.xml')
