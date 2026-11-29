@@ -503,6 +503,9 @@ table.t tr.click:hover td{background:var(--soft)}
 .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--acc);width:0}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.chats{display:grid;gap:14px}.chatit{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:14px}
+.chatit img{width:130px;border-radius:10px;border:1px solid var(--line);display:block}.ocr{white-space:pre-wrap;font-size:14px;background:var(--soft);border-radius:10px;padding:10px;margin-top:6px;max-height:260px;overflow:auto}
+@media (max-width:600px){.chatit{grid-template-columns:90px minmax(0,1fr)}.chatit img{width:90px}}
 .empty{color:var(--muted);padding:20px;text-align:center}
 .muted{color:var(--muted)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -621,7 +624,8 @@ const STAGES = [
 ];
 const SMAP = Object.fromEntries(STAGES.map(s=>[s[0],s]));
 const CTYPE = {private:['לקוח','#8b4fc2'],abroad:['לקוח חו״ל','#3a6fd8'],producer:['מפיק','#e0a100']};
-const SRC = {whatsapp:'וואטסאפ',instagram:'אינסטגרם',email:'מייל',form:'טופס באתר',producer:'מפיק',phone:'טלפון'};
+const SRC = {whatsapp:'וואטסאפ',instagram:'אינסטגרם',email:'מייל',form:'טופס באתר',link:'טופס אישי',producer:'מפיק',phone:'טלפון',referral:'המלצה',other:'אחר'};
+const SHOT_SRC=['whatsapp','instagram','phone','producer','referral','email','other'];
 
 /* the client song library = the original site's wedding repertoire, same order (built from music/tracks.json) */
 const SONGS = [{"id": "W01", "t": "Boei Kala (Evita – Don't Cry For Me Argentina)", "tag": "חתונות", "len": "4:47", "f": "music/01-boei-kala-evita-don-t-cry-for-me-argenti.mp3"}, {"id": "W02", "t": "The Lion King – Circle Of Life", "tag": "חתונות", "len": "1:41", "f": "music/02-the-lion-king-circle-of-life.mp3"}, {"id": "W03", "t": "Boey Beshalom (Time to Say Goodbye)", "tag": "חתונות", "len": "4:11", "f": "music/03-boey-beshalom-time-to-say-goodbye.mp3"}, {"id": "W04", "t": "Boi Kala (Hallelujah – Leonard Cohen)", "tag": "חתונות", "len": "5:13", "f": "music/04-boi-kala-hallelujah-leonard-cohen.mp3"}, {"id": "W05", "t": "Boei Kala vs Shallow", "tag": "חתונות", "len": "1:33", "f": "music/05-boei-kala-vs-shallow.mp3"}, {"id": "W06", "t": "O Sole Mio Hebrew (Od Ishama + Boei Beshalom)", "tag": "חתונות", "len": "4:03", "f": "music/06-o-sole-mio-hebrew-od-ishama-boei-beshalo.mp3"}, {"id": "W07", "t": "Eshet Chayil", "tag": "חתונות", "len": "4:49", "f": "music/07-eshet-chayil.mp3"}, {"id": "W08", "t": "Im Eshkachech Yerushalayim", "tag": "חתונות", "len": "4:20", "f": "music/08-im-eshkachech-yerushalayim.mp3"}, {"id": "W09", "t": "Ana Be-Koach", "tag": "חתונות", "len": "5:05", "f": "music/09-ana-be-koach.mp3"}, {"id": "W10", "t": "You Raised Me Up (Hebrew)", "tag": "חתונות", "len": "4:41", "f": "music/10-you-raised-me-up-hebrew.mp3"}, {"id": "W11", "t": "Mehera (Kol Sason)", "tag": "חתונות", "len": "4:18", "f": "music/11-mehera-kol-sason.mp3"}, {"id": "W12", "t": "Vezakeni", "tag": "חתונות", "len": "4:48", "f": "music/12-vezakeni.mp3"}, {"id": "W13", "t": "Mi Adir", "tag": "חתונות", "len": "4:41", "f": "music/13-mi-adir.mp3"}, {"id": "W14", "t": "Bereshit", "tag": "חתונות", "len": "4:24", "f": "music/14-bereshit.mp3"}, {"id": "W15", "t": "Tfila (Shmor Na)", "tag": "חתונות", "len": "3:53", "f": "music/15-tfila-shmor-na.mp3"}, {"id": "W16", "t": "Melech Malchei Hamelachim", "tag": "חתונות", "len": "4:22", "f": "music/16-melech-malchei-hamelachim.mp3"}, {"id": "W17", "t": "Adon Olam", "tag": "חתונות", "len": "4:54", "f": "music/17-adon-olam.mp3"}, {"id": "W18", "t": "Adon Olam Kendji (Les Yeux de la Mama)", "tag": "חתונות", "len": "3:28", "f": "music/18-adon-olam-kendji-les-yeux-de-la-mama.mp3"}, {"id": "W19", "t": "Al Tashlicheni Le'et Zikna", "tag": "חתונות", "len": "5:30", "f": "music/19-al-tashlicheni-le-et-zikna.mp3"}, {"id": "W20", "t": "Amen", "tag": "חתונות", "len": "3:37", "f": "music/20-amen.mp3"}, {"id": "W21", "t": "Birkat Hakohanim", "tag": "חתונות", "len": "4:37", "f": "music/21-birkat-hakohanim.mp3"}, {"id": "W22", "t": "Boey Beshalom (Nights in White Satin)", "tag": "חתונות", "len": "5:41", "f": "music/22-boey-beshalom-nights-in-white-satin.mp3"}, {"id": "W23", "t": "Boi Kala", "tag": "חתונות", "len": "5:13", "f": "music/23-boi-kala.mp3"}, {"id": "W24", "t": "Ein Od Milvado", "tag": "חתונות", "len": "4:21", "f": "music/24-ein-od-milvado.mp3"}, {"id": "W25", "t": "El Adon", "tag": "חתונות", "len": "4:46", "f": "music/25-el-adon.mp3"}, {"id": "W26", "t": "Katonti", "tag": "חתונות", "len": "4:36", "f": "music/26-katonti.mp3"}, {"id": "W27", "t": "Nishba", "tag": "חתונות", "len": "4:40", "f": "music/27-nishba.mp3"}, {"id": "W28", "t": "Ose Shalom Bimromav", "tag": "חתונות", "len": "0:41", "f": "music/28-ose-shalom-bimromav.mp3"}, {"id": "W29", "t": "Rachem", "tag": "חתונות", "len": "4:00", "f": "music/29-rachem.mp3"}, {"id": "W30", "t": "Shalom Aleichem", "tag": "חתונות", "len": "3:59", "f": "music/30-shalom-aleichem.mp3"}, {"id": "W31", "t": "Shirat Ha-Navad", "tag": "חתונות", "len": "5:39", "f": "music/31-shirat-ha-navad.mp3"}, {"id": "W32", "t": "Tfilat Av", "tag": "חתונות", "len": "4:53", "f": "music/32-tfilat-av.mp3"}, {"id": "W33", "t": "Ve-Ha'er Eineinu", "tag": "חתונות", "len": "5:25", "f": "music/33-ve-ha-er-eineinu.mp3"}, {"id": "W34", "t": "Vehi She-Amda", "tag": "חתונות", "len": "5:10", "f": "music/34-vehi-she-amda.mp3"}, {"id": "W35", "t": "Vezakeni", "tag": "חתונות", "len": "4:48", "f": "music/35-vezakeni.mp3"}, {"id": "W36", "t": "Yasmin", "tag": "חתונות", "len": "4:14", "f": "music/36-yasmin.mp3"}, {"id": "W37", "t": "Yeh Li Chalom", "tag": "חתונות", "len": "4:22", "f": "music/37-yeh-li-chalom.mp3"}, {"id": "W38", "t": "Yerushalayim Shel Zahav", "tag": "חתונות", "len": "5:06", "f": "music/38-yerushalayim-shel-zahav.mp3"}, {"id": "W39", "t": "Tzur Mishelo Achalnu", "tag": "חתונות", "len": "5:50", "f": "music/39-tzur-mishelo-achalnu.mp3"}, {"id": "W40", "t": "Tfilat Haderech", "tag": "חתונות", "len": "4:52", "f": "music/40-tfilat-haderech.mp3"}, {"id": "W41", "t": "Erev Shel Shoshanim", "tag": "חתונות", "len": "0:56", "f": "music/41-erev-shel-shoshanim.mp3"}, {"id": "W42", "t": "Tfilat Kala", "tag": "חתונות", "len": "4:33", "f": "music/42-tfilat-kala.mp3"}, {"id": "W43", "t": "Shma Israel", "tag": "חתונות", "len": "0:47", "f": "music/43-shma-israel.mp3"}, {"id": "W44", "t": "Shir La-Ma'alot", "tag": "חתונות", "len": "4:39", "f": "music/44-shir-la-ma-alot.mp3"}, {"id": "W45", "t": "Yerushalayim Shel Zahav – Piano", "tag": "חתונות", "len": "2:28", "f": "music/45-yerushalayim-shel-zahav-piano.mp3"}, {"id": "W46", "t": "Brit Olam", "tag": "חתונות", "len": "4:53", "f": "music/46-brit-olam.mp3"}];
@@ -770,6 +774,13 @@ const stage=id=>SMAP[id]||STAGES[0];
 const stChip=id=>{const s=stage(id);return `<span class="st" style="background:${s[2]}">${s[1]}</span>`};
 const ctChip=c=>`<span class="st" style="background:${CTYPE[c][1]}">${CTYPE[c][0]}</span>`;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
+function shotQueue(files){files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return;window.__shots=(window.__shots||[]).concat(files);const l=$('#shotList');if(l)l.textContent='נבחרו '+window.__shots.length+' צילומים: '+window.__shots.map(f=>f.name||'צילום מודבק').join(', ')}
+/* הדבקה וגרירה של צילומי מסך: לחלון "פנייה מצילום מסך" או ללשונית ההתכתבות */
+function shotIncoming(files){if(!files.length)return false;if($('#shotDrop')&&$('#modal').classList.contains('on')){shotQueue(files);return true}
+ if(S.view==='admin'&&S.ev&&S.evTab==='chat'){const x=ev(S.ev);toast('שומר וקורא את הטקסט…');shotAdd(x,files,($('#chatSrc')||{}).value||'whatsapp').then(g=>toast('הצילום נשמר'+(g.length?' · זוהו: '+g.join(', '):'')));return true}return false}
+document.addEventListener('paste',e=>{const files=[...(e.clipboardData||{}).files||[]].filter(f=>/^image\//.test(f.type));if(files.length&&shotIncoming(files))e.preventDefault()});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#shotDrop,#chatDrop'))e.preventDefault()});
+document.addEventListener('drop',e=>{if(!(e.target.closest&&e.target.closest('#shotDrop,#chatDrop')))return;e.preventDefault();shotIncoming([...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)))});
 function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on')}
 function log(e,t){(e.log=e.log||[]).unshift({t,at:new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})})}
@@ -1189,7 +1200,7 @@ const stIdx=e=>STAGES.findIndex(s=>s[0]===e.status);
 const isSide=e=>SIDE.some(s=>s[0]===e.status);
 const addD=n=>{const t=new Date(TODAY);t.setDate(t.getDate()+n);return t};
 const isoOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const fdate=(d,lang='he')=>new Intl.DateTimeFormat(LOC[lang],{day:'numeric',month:'long'}).format(d);
+const fdate=(d,lang='he')=>isNaN(d)?'—':new Intl.DateTimeFormat(LOC[lang],{day:'numeric',month:'long'}).format(d);
 const plink=e=>`yossi-azulay.com/p/${e.id}`;
 
 /* message templates, 4 languages */
@@ -1331,7 +1342,7 @@ function attention(){
 }
 function aBoard(){
  const side=EVENTS.filter(isSide);
- return `<div class="mhead"><h1>לוח פניות</h1><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
+ return `<div class="mhead"><h1>לוח פניות</h1><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  <div class="kanban">${STAGES.map(s=>{const list=EVENTS.filter(e=>e.status===s[0]);return `<div class="col"><h3><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s[2]};margin-inline-end:6px"></span>${s[1]}</span><span class="muted">${list.length}</span></h3>${list.map(kcard).join('')}</div>`}).join('')}
  <div class="col" style="background:var(--bg);border:1px dashed var(--line)"><h3><span>לא סגרו / תפוס</span><span class="muted">${side.length}</span></h3>${side.map(kcard).join('')}</div></div>
  <p class="muted" style="font-size:14px">מסלול הלקוח מפנייה ועד סגירה סופית. "סגור סופית" אפשרי רק כשכל סעיפי הצ׳קליסט של האירוע מסומנים.</p>`;
@@ -1397,7 +1408,7 @@ function aDash(){
  const openQ=EVENTS.filter(e=>stIdx(e)>=0&&stIdx(e)<=4);
  const ilsIn=EVENTS.filter(e=>e.quote.cur==='ILS'&&stIdx(e)>=5&&stIdx(e)<8).reduce((s,e)=>s+totals(e.quote).total,0);
  const pend=a.filter(x=>x.act==='receipt').length;
- return `<div class="mhead"><h1>${(h=>h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<21?'ערב טוב':'לילה טוב')(new Date().getHours())}, יוסי</h1><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
+ return `<div class="mhead"><h1>${(h=>h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<21?'ערב טוב':'לילה טוב')(new Date().getHours())}, יוסי</h1><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  <div class="kpis">
   <div class="kpi"><span>פניות פתוחות</span><b>${openQ.length}</b><small>${EVENTS.filter(e=>e.status==='lead').length} חדשות · ${EVENTS.filter(e=>e.status==='quote').length} הצעות פתוחות</small></div>
   <div class="kpi"><span>אירועים סגורים קדימה</span><b>${upcoming.length}</b><small>הקרוב: ${upcoming[0]?dshort(upcoming[0].date):'—'}</small></div>
@@ -1420,8 +1431,8 @@ function aInbox(){
 }
 function aEvents(){
  const f=S.filter.toLowerCase();
- const list=EVENTS.filter(e=>!f||[e.client,e.couple,e.city,e.country,e.contractNo].join(' ').toLowerCase().includes(f)).sort((a,b)=>a.date<b.date?-1:1);
- return `<div class="mhead"><h1>כל האירועים</h1><input class="inp" id="evsearch" placeholder="חיפוש לקוח, עיר, מספר חוזה" value="${esc(S.filter)}" style="min-width:240px"><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
+ const list=EVENTS.filter(e=>!f||[e.client,e.couple,e.city,e.country,e.contractNo,e.phone,e.email,...(e.chats||[]).map(c=>c.text||'')].join(' ').toLowerCase().includes(f)).sort((a,b)=>a.date<b.date?-1:1);
+ return `<div class="mhead"><h1>כל האירועים</h1><input class="inp" id="evsearch" placeholder="חיפוש לקוח, עיר, מספר חוזה" value="${esc(S.filter)}" style="min-width:240px"><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  <div class="panel scroll"><table class="t"><thead><tr><th>לקוח</th><th>סטטוס</th><th>סוג לקוח</th><th>סוג אירוע</th><th>תאריך</th><th>מקום</th><th>חוזה</th><th class="n">מחיר כולל</th><th class="n">מקדמה</th><th>קבלה</th><th>צוות</th></tr></thead><tbody>
  ${list.map(e=>{const tt=totals(e.quote);const d=e.pay.deposit;return `<tr class="click" data-open="${e.id}"><td><b>${esc(e.client)}</b><br><small class="muted">${esc(e.couple)}</small></td><td>${stChip(e.status)}</td><td>${ctChip(e.ctype)}</td><td>${esc(L(ETYPES[e.etype],'he'))}</td><td style="white-space:nowrap">${dshort(e.date)}</td><td>${esc(e.city)}, ${esc(e.country)}</td><td>${e.contract==='signed'?'<span class="tag" style="background:var(--okbg);color:var(--ok)">חתום</span>':e.contract==='sent'?'<span class="tag" style="background:var(--warnbg);color:var(--warn)">נשלח</span>':'<span class="muted">—</span>'} <small class="muted">${esc(e.contractNo)}</small></td><td class="n">${money(tt.total,e.quote.cur)}</td><td class="n">${d.received?money(tt.dep,e.quote.cur):'<span class="muted">—</span>'}</td><td>${d.receipt==='pending'?'<span class="tag" style="background:var(--badbg);color:var(--bad)">להפקה</span>':d.receipt?esc(d.receipt):'<span class="muted">ללא</span>'}</td><td style="white-space:nowrap">${e.team==='yossi'?'יוסי אזולאי':'יוסי + נגנים'}</td></tr>`}).join('')}
  </tbody></table></div>`;
@@ -1482,12 +1493,38 @@ function aSettings(){
 const nextContract=()=>String(Math.max(202701,...EVENTS.map(e=>+e.contractNo||0).filter(n=>n>=202700&&n<300000))+1);
 const nextQuote=()=>String(Math.max(52700,...EVENTS.map(e=>+e.quoteNo||0).filter(n=>n>=52700&&n<100000))+1);
 
+/* ---------- התכתבות: צילומי מסך של שיחות עם הלקוח (וואטסאפ / אינסטגרם / אחר) ---------- */
+function chatTab(e){
+ const L=e.chats||[];const def=SHOT_SRC.includes(e.source)?e.source:'whatsapp';
+ return `<div class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h2 style="margin:0">התכתבות עם הלקוח</h2>
+  <div class="row" style="gap:8px"><select id="chatSrc" class="inp" style="width:auto">${SHOT_SRC.map(k=>`<option value="${k}" ${k===def?'selected':''}>${SRC[k]}</option>`).join('')}</select>
+  <label class="btn pri" style="cursor:pointer"><input type="file" id="chatUp" accept="image/*" multiple style="display:none">＋ הוספת צילום שיחה</label></div></div>
+  <div class="drop" id="chatDrop" style="margin:14px 0">אפשר גם להדביק צילום מסך (Ctrl+V) או לגרור אותו לכאן</div>
+  ${L.length?`<div class="chats">${L.map((c,i)=>`<div class="chatit">${c.thumb?`<a href="${esc(c.url||c.thumb)}" target="_blank" rel="noopener"><img src="${c.thumb}" alt="צילום שיחה"></a>`:''}
+   <div><div class="row" style="gap:8px;flex-wrap:wrap"><span class="tag">${esc(SRC[c.src]||c.src||'')}</span><small class="muted">${esc(c.at?new Date(c.at).toLocaleString('he-IL',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'')}</small>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener" style="font-size:14px">פתיחה בדרייב</a>`:''}</div>
+   ${c.text?`<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14px">הטקסט מהצילום</summary><div class="ocr">${esc(c.text)}</div></details>`:`<small class="muted">לא זוהה טקסט</small>`}</div></div>`).join('')}</div>`
+  :`<p class="muted" style="margin:0">עדיין אין צילומי שיחה. כל צילום נשמר כאן ובתיקיית הלקוח בדרייב, והטקסט שבו נקרא אוטומטית ונכנס לחיפוש.</p>`}</div>`;
+}
+const shotThumb=f=>new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const w=260,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=Math.min(h,560);c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};im.onerror=()=>ok('');im.src=u});
+function shotParse(e,text){const got=[];if(!text)return got;
+ if(!e.phone){const m=text.match(/(?:\+972[\s-]?|0)5\d[\s-]?\d{3}[\s-]?\d{4}|\+\d{1,3}[\s-]?\d{2,4}[\s-]?\d{3}[\s-]?\d{3,4}/);if(m){e.phone=m[0].replace(/[\s-]/g,'');got.push('טלפון')}}
+ if(!e.email){const m=text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(m){e.email=m[0];got.push('מייל')}}
+ return got}
+async function shotAdd(e,files,src){
+ e.chats=e.chats||[];let got=[];
+ for(const f of files){if(!/^image\//.test(f.type))continue;
+  const thumb=await shotThumb(f);let r={};
+  try{r=window.__upload?await window.__upload(f,'chat',e.id):{}}catch(err){toast('השמירה בדרייב נכשלה: '+(err.message||err))}
+  e.chats.unshift({at:new Date().toISOString(),src,thumb,url:r.url||'',name:r.name||f.name,text:r.text||''});
+  got=got.concat(shotParse(e,r.text));log(e,'נוסף צילום שיחה ('+(SRC[src]||src)+')')}
+ render();return [...new Set(got)]}
 function evDetail(e){
- const tt=totals(e.quote);const tabs=[['path','מסלול וצ׳קליסט'],['details','פרטים'],['quote','הצעת מחיר'],['contract','חוזה'],['pay','תשלומים'],['songs','שירים'],['eform','טופס אירוע'],['docs','מסמכים'],['costs','ספקים והוצאות'],['log','יומן פעילות']];
+ const tt=totals(e.quote);const tabs=[['path','מסלול וצ׳קליסט'],['details','פרטים'],['chat','התכתבות'+((e.chats||[]).length?' ('+e.chats.length+')':'')],['quote','הצעת מחיר'],['contract','חוזה'],['pay','תשלומים'],['songs','שירים'],['eform','טופס אירוע'],['docs','מסמכים'],['costs','ספקים והוצאות'],['log','יומן פעילות']];
  let b='';
  if(S.evTab==='path'){b=pathTab(e)}
  else if(S.evTab==='docs'){b=docsTab(e)}
  else if(S.evTab==='eform'){b=eformTab(e)}
+ else if(S.evTab==='chat'){b=chatTab(e)}
  else if(S.evTab==='details'){
   b=`<div class="panel"><div class="fields">
   <label>שם לקוח<input class="inp" data-f="client" value="${esc(e.client)}"></label>
@@ -1506,7 +1543,7 @@ function evDetail(e){
   <label>כנריות / נגנים נוספים<input class="inp" data-f="extraMusicians" value="${esc(e.extraMusicians||'')}"></label>
   <label>מנהל מופע<input class="inp" data-f="showManager" value="${esc(e.showManager||'')}"></label>
   <label>הגברה<input class="inp" data-f="sound" value="${esc(e.sound)}"></label>
-  <label>מקור<input class="inp" value="${SRC[e.source]||''}" disabled></label>
+  <label>מקור הפנייה<select data-f="source">${Object.entries(SRC).map(([k,v])=>`<option value="${k}" ${k===e.source?'selected':''}>${v}</option>`).join('')}</select></label>
   ${e.quote.abroad?`<label>מלון<select data-f="hotelApproved"><option value="0" ${!e.hotelApproved?'selected':''}>ממתין לאישור שם ומיקום</option><option value="1" ${e.hotelApproved?'selected':''}>אושר ✓</option></select></label>`:''}
   ${e.quote.abroad||e.ctype==='abroad'?`<label>טיסות<input class="inp" data-f="flightsInfo" value="${esc(e.flightsInfo||'')}"></label><label>מלונות<input class="inp" data-f="hotelsInfo" value="${esc(e.hotelsInfo||'')}"></label>`:''}
   <label class="wide">תיאום מוזיקה<textarea data-f="music" rows="2">${esc(e.music)}</textarea></label>
@@ -1688,6 +1725,19 @@ const ACT={
  mDel:t=>{ev(S.portalEv).songs.splice(+t.dataset.i,1);render()},
  mAdd:t=>{const lang=S.plang||ev(S.portalEv).lang;const k=+t.dataset.k;const name=k<0?T[lang].p.add_m:EXTRA_MOMENTS[lang][k];ev(S.portalEv).songs.push({m:{[lang]:name,he:name},list:[],note:''});render()},
  saveSongs:()=>{const e=ev(S.portalEv);e.songsFinal=true;log(e,'הלקוח שמר רשימת שירים סופית');render();toast(T[S.plang||e.lang].p.saved)},
+ shotLead:()=>{window.__shots=[];openModal(`<h2 style="font-size:24px;margin-bottom:12px">פנייה מצילום מסך</h2>
+  <label class="drop" id="shotDrop" style="display:block;cursor:pointer"><input type="file" id="shotFiles" accept="image/*" multiple style="display:none"><b>גררו לכאן צילומי מסך, הדביקו (Ctrl+V) או לחצו לבחירה</b><br>אפשר כמה צילומים של אותה שיחה</label>
+  <div id="shotList" class="muted" style="margin:10px 0;font-size:14px"></div>
+  <div class="fields" style="grid-template-columns:minmax(0,1fr)"><label>מאיפה הגיעה הפנייה <span class="tag" style="background:var(--badbg);color:var(--bad)">חובה</span><select id="shotSrc"><option value="">בחרו…</option>${SHOT_SRC.map(k=>`<option value="${k}">${SRC[k]}</option>`).join('')}</select></label></div>
+  <p class="muted" style="font-size:14px">הצילום נשמר בכרטיס ובתיקיית הלקוח בדרייב. המערכת קוראת את הטקסט ומשלימה טלפון ומייל אם הם מופיעים.</p>
+  <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-act="shotGo">פתיחת כרטיס</button><button class="btn" type="button" data-act="closeModal">ביטול</button></div>`)},
+ shotGo:async t=>{const src=($('#shotSrc')||{}).value;const files=window.__shots||[];
+  if(!files.length){toast('צריך להוסיף לפחות צילום מסך אחד');return}if(!src){toast('צריך לבחור מאיפה הגיעה הפנייה');return}
+  t.disabled=true;t.textContent='שומר וקורא את הטקסט…';
+  const e=newEvent({client:'פנייה חדשה – '+SRC[src],source:src,date:''});delete e.ageDays;e.createdOn=new Date().toISOString().slice(0,10);log(e,'נפתחה מצילום מסך ('+SRC[src]+')');
+  if(window.__saveAll)await window.__saveAll();
+  const got=await shotAdd(e,files,src);window.__shots=[];closeModal();S.ev=e.id;S.evTab='details';render();
+  toast('הכרטיס נפתח'+(got.length?' · זוהו: '+got.join(', '):' · השלימו שם ותאריך'))},
  newLead:()=>{const e=newEvent({client:'פנייה חדשה',source:'phone'});log(e,'נפתחה ידנית');S.ev=e.id;S.evTab='path';render()},
  sendForm:()=>{const th=INBOX.find(x=>x.id===S.thread)||INBOX[0];th.msgs.push({d:'out',t:formText[th.lang],at:'עכשיו',auto:true});render();toast('הטופס נשלח בשפת הפונה. כשימולא, תיפתח פנייה לבד')},
  threadLead:()=>{if(INBOX_DEMO){toast('הדמיה: אחרי החיבור, הכפתור הזה יפתח כרטיס לקוח עם כל פרטי השיחה');return}const th=INBOX.find(x=>x.id===S.thread);const e=newEvent({client:th.name,source:th.ch,lang:th.lang,ctype:th.lang==='he'?'private':'abroad',quote:q('chuppah',th.lang==='he'?{}:{cur:'EUR',abroad:true,soundPrice:0}),notes:th.msgs[0].t,country:th.lang==='he'?'ישראל':''});log(e,'נוצרה מהודעה ב'+SRC[th.ch]);S.ev=e.id;S.evTab='path';render();toast('נפתחה פנייה ונוצר אירוע "אופציה" ביומן גוגל')},
@@ -1780,6 +1830,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='shotFiles'){shotQueue([...t.files]);return}
+ if(t.id==='chatUp'){const x=ev(S.ev);const files=[...t.files];toast('שומר וקורא את הטקסט…');shotAdd(x,files,($('#chatSrc')||{}).value||'whatsapp').then(g=>toast('הצילום נשמר'+(g.length?' · זוהו: '+g.join(', '):'')));return}
  if(t.dataset.tl!==undefined){S.tlang=t.value;render();return}
  if(t.dataset.crew!==undefined){const ev_=ev(S.ev);const c=(ev_.crew||(ev_.crew={}));(c[t.dataset.crew]||(c[t.dataset.crew]={}))[t.dataset.crewf]=t.checked;log(ev(S.ev),'צוות ('+t.dataset.crew+'): '+({coord:'תואם',inv:'התקבלה חשבונית',filed:'תויקה'})[t.dataset.crewf]+(t.checked?' ✓':' ✗'));render();return}
  if(t.dataset.cf!==undefined){S.cf=t.value;render();return}
@@ -1946,8 +1998,9 @@ window.__upload = async (file, kind, eventId) => {
   if (file.size > 15*1024*1024) throw new Error('הקובץ גדול מ-15MB');
   const idToken = await auth.currentUser.getIdToken();
   const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({auth: {idToken}, eventId, kind, name: file.name, mime: file.type, data: await b64(file)})});
-  const j = await res.json(); if (!j.ok) throw new Error(j.error || 'שגיאה'); return j.file;
+  const j = await res.json(); if (!j.ok) throw new Error(j.error || 'שגיאה'); return Object.assign({}, j.file, {text: j.text || ''});
 };
+window.__saveAll = saveAll;
 /* ---------- login gate ---------- */
 function showGate(msg){
   gate.innerHTML = `<div class="gbox"><img src="logo-mark.png" alt=""><h2>מערכת ניהול</h2><p>כניסה עם חשבון הגוגל של יוסי</p>

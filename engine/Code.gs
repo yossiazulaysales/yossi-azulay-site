@@ -339,20 +339,37 @@ function doPost(req) {
     const e = JSON.parse(raw.fields.data.stringValue); e._id = eventId;
     const bytes = Utilities.base64Decode(b.data);
     if (bytes.length > 15 * 1024 * 1024) return json_({ok: false, error: 'size'});
-    const kinds = {ref: 'אסמכתאות', receipt: 'קבלות', contract: 'חוזים', quote: 'הצעות מחיר', supplier: 'חשבוניות ספקים', other: 'קבצים'};
+    const kinds = {chat: 'שיחות', ref: 'אסמכתאות', receipt: 'קבלות', contract: 'חוזים', quote: 'הצעות מחיר', supplier: 'חשבוניות ספקים', other: 'קבצים'};
     const folder = clientFolder_(e);
     const sub = kinds[b.kind] || kinds.other;
     const it = folder.getFoldersByName(sub);
     const target = it.hasNext() ? it.next() : folder.createFolder(sub);
     const file = target.createFile(Utilities.newBlob(bytes, b.mime || 'application/octet-stream', (b.name || 'file').replace(/[\/\\]/g, '_')));
     const rec = {id: file.getId(), name: file.getName(), url: file.getUrl(), kind: b.kind || 'other', by: who, at: new Date().toISOString()};
+    let text = '';
+    if (b.kind === 'chat' && /^image\//.test(b.mime || '')) { try { text = ocr_(bytes, b.mime); } catch (err) { Logger.log('ocr: ' + err); } }
     const cur = fsGet_('/engine/' + eventId) || {};
     const files = (cur.files || []).concat([rec]);
     fsMerge_('/engine/' + eventId, {files, folderId: folder.getId(), folderUrl: folder.getUrl(), folderName: folder.getName()});
-    return json_({ok: true, file: rec});
+    return json_({ok: true, file: rec, text});
   } catch (err) {
     return json_({ok: false, error: String(err).slice(0, 200)});
   }
+}
+/* זיהוי טקסט מצילום מסך: גוגל דרייב ממיר את התמונה למסמך (OCR), קוראים את הטקסט ומוחקים את המסמך הזמני */
+function ocr_(bytes, mime) {
+  const tok = ScriptApp.getOAuthToken(), bd = 'yA' + Date.now();
+  const head = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify({name: 'ocr-tmp', mimeType: 'application/vnd.google-apps.document'}) + '\r\n--' + bd + '\r\nContent-Type: ' + mime + '\r\n\r\n').getBytes();
+  const tail = Utilities.newBlob('\r\n--' + bd + '--').getBytes();
+  const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&ocrLanguage=he',
+    {method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: head.concat(bytes).concat(tail), headers: {Authorization: 'Bearer ' + tok}, muteHttpExceptions: true});
+  if (r.getResponseCode() >= 300) throw new Error(r.getContentText().slice(0, 200));
+  const id = JSON.parse(r.getContentText()).id;
+  try {
+    const t = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '/export?mimeType=text/plain', {headers: {Authorization: 'Bearer ' + tok}, muteHttpExceptions: true});
+    return t.getContentText().replace(/^\uFEFF/, '').replace(/^_{5,}\s*/m, '').trim().slice(0, 6000);
+  } finally { UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id, {method: 'delete', headers: {Authorization: 'Bearer ' + tok}, muteHttpExceptions: true}); }
 }
 function doGet() { return json_({ok: true, service: 'yossi-azulay-engine'}); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
