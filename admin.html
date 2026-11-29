@@ -509,7 +509,17 @@ table.t tr.click:hover td{background:var(--soft)}
 .stup{color:var(--ok);font-size:14px}.stdn{color:var(--bad);font-size:14px}
 .stmonths{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end}.stm{text-align:center;font-size:12.5px}.stm b{display:block;font-size:13px}.stm small{color:var(--muted)}
 .stcol{position:relative;height:120px;background:var(--soft);border-radius:8px;overflow:hidden}.stcol i{position:absolute;bottom:0;inset-inline:0;background:#e3cf9f}.stcol i.w{background:var(--acc);inset-inline:25%}.stcol em{position:absolute;inset-inline:0;height:2px;background:var(--ink);opacity:.5}
-@media (max-width:900px){.stgrid{grid-template-columns:minmax(0,1fr)}}
+.stgrid.pie{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stpw{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.stdonut{flex:0 0 132px;height:132px;border-radius:50%;display:grid;place-items:center}
+.stdonut span{width:78px;height:78px;border-radius:50%;background:var(--panel);display:grid;place-items:center;align-content:center;text-align:center;line-height:1.1}
+.stdonut b{font-family:"Frank Ruhl Libre",serif;font-size:24px;font-weight:500}.stdonut small{color:var(--muted);font-size:12px}
+.stleg{list-style:none;margin:0;padding:0;flex:1;min-width:150px;display:grid;gap:5px}
+.stleg li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 8px;align-items:center;font-size:13.5px}
+.stleg li i{width:10px;height:10px;border-radius:3px}.stleg li b{font-weight:600}.stleg li small{grid-column:2/4;color:var(--muted);font-size:12px;margin-top:-3px}
+.stview{display:flex;gap:6px}
+@media (max-width:1200px){.stgrid.pie{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.stgrid,.stgrid.pie{grid-template-columns:minmax(0,1fr)}}
 .chats{display:grid;gap:14px}.chatit{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:14px}
 .chatit img{width:130px;border-radius:10px;border:1px solid var(--line);display:block}.ocr{white-space:pre-wrap;font-size:14px;background:var(--soft);border-radius:10px;padding:10px;margin-top:6px;max-height:260px;overflow:auto}
 @media (max-width:600px){.chatit{grid-template-columns:90px minmax(0,1fr)}.chatit img{width:90px}}
@@ -1396,7 +1406,7 @@ function aClients(){
  <p class="muted" style="font-size:14px">כל פנייה מקבלת מספר לקוח קבוע, גם אם לא נסגרה. גם לקוחות שלא סגרו ותאריכים תפוסים נשארים במאגר. בשלב הבא נייבא לכאן את כל הלקוחות מהקבצים ומהמיילים הישנים.</p>`;
 }
 const lostBtns=e=>stIdx(e)>=0&&stIdx(e)<5?`<button class="btn sm" type="button" data-act="lost" data-id="${e.id}">${e.ctype==='producer'?'לא רלוונטי':'לא סגר'}</button><button class="btn sm" type="button" data-act="taken" data-id="${e.id}">תאריך תפוס</button>`:'';
-const NAV_ALL=[['dash','לוח בקרה',IC.dash],['stats','פילוחים',IC.chart],['inbox','פניות נכנסות',IC.inbox],['board','לוח פניות',IC.board],['events','כל האירועים',IC.list],['cal','יומן',IC.cal],['money','תשלומים וקבלות',IC.money],['clients','לקוחות ומפיקים',IC.people],['songs','ספריית שירים',IC.music],['templates','תבניות הודעות',IC.inbox],['auto','אוטומציות',IC.bolt],['settings','הגדרות',IC.gear]];
+const NAV_ALL=[['dash','לוח בקרה',IC.dash],['inbox','פניות נכנסות',IC.inbox],['board','לוח פניות',IC.board],['events','כל האירועים',IC.list],['cal','יומן',IC.cal],['money','תשלומים וקבלות',IC.money],['clients','לקוחות ומפיקים',IC.people],['songs','ספריית שירים',IC.music],['templates','תבניות הודעות',IC.inbox],['stats','פילוחים',IC.chart],['auto','אוטומציות',IC.bolt],['settings','הגדרות',IC.gear]];
 const NAV=NAV_ALL.filter(n=>!['auto'].includes(n[0]));
 function adminView(){
  document.documentElement.lang='he';document.documentElement.dir='rtl';
@@ -1455,7 +1465,19 @@ function stBreak(list, keyFn) {
   return [...m.values()].map(r => Object.assign(r, {rate: stPct(r.won, r.won + r.lost), avg: r.won ? Math.round(r.rev / r.won) : 0, days: stAvg(r.close)}))
     .sort((a, b) => b.n - a.n || b.rev - a.rev);
 }
+const ST_COL = ['#8a5c2e', '#c9a227', '#3a2a1f', '#d6455d', '#3f7fbf', '#2a9d8f', '#8b4fc2', '#e07b39', '#a69c92'];
+/* תצוגת עיגולים: עוגה של התפלגות הפניות, ולידה לכל חלק: כמה פניות, איזה אחוז מהכלל, וכמה נסגרו */
+function stPie(title, sub, rows, label) {
+  let r = rows.slice(0, 7);
+  if (rows.length > 7) { const rest = rows.slice(7); r.push({k: '__rest', n: rest.reduce((s, x) => s + x.n, 0), won: rest.reduce((s, x) => s + x.won, 0), lost: rest.reduce((s, x) => s + x.lost, 0), rev: rest.reduce((s, x) => s + x.rev, 0)}); }
+  const tot = r.reduce((s, x) => s + x.n, 0), lab = k => k === '__rest' ? 'אחר' : typeof label === 'function' ? label(k) : esc(String(k));
+  let acc = 0; const seg = r.map((x, i) => { const a = acc / tot * 100, b = (acc += x.n) / tot * 100; return `${ST_COL[i % ST_COL.length]} ${a}% ${b}%`; }).join(',');
+  return `<div class="panel stp stpie"><h2>${title}</h2>${sub ? `<p class="muted stsub">${sub}</p>` : ''}
+   ${tot ? `<div class="stpw"><div class="stdonut" style="background:conic-gradient(${seg})"><span><b>${tot}</b><small>פניות</small></span></div>
+   <ul class="stleg">${r.map((x, i) => { const rate = stPct(x.won, x.won + x.lost); return `<li><i style="background:${ST_COL[i % ST_COL.length]}"></i><span>${lab(x.k)}</span><b>${stPct(x.n, tot)}%</b><small>${x.n} · נסגרו ${x.won}${rate != null ? ' (' + rate + '%)' : ''}</small></li>`; }).join('')}</ul></div>` : '<p class="muted">אין עדיין נתונים</p>'}</div>`;
+}
 function stTable(title, sub, rows, label, opt = {}) {
+  if (S.sv === 'pie') return stPie(title, sub, rows, label);
   const max = Math.max(1, ...rows.map(r => r.n)), lim = opt.max || 12;
   const body = rows.length ? rows.slice(0, lim).map(r => `<tr><td>${typeof label === 'function' ? label(r.k) : esc(String(r.k))}
     <div class="stbar"><i style="width:${r.n / max * 100}%"></i><i class="w" style="width:${r.won / max * 100}%"></i></div></td>
@@ -1542,7 +1564,7 @@ function aStats() {
   const leadB = e => { const d = stDays(stInq(e), e.date); return d == null || d < 0 ? null : d < 30 ? 'פחות מחודש' : d < 90 ? '1–3 חודשים' : d < 180 ? '3–6 חודשים' : d < 365 ? '6–12 חודשים' : 'שנה ומעלה'; };
   const qB = e => { if (!e.quoteSentOn) return null; const d = stDays(stInq(e), e.quoteSentOn); return d == null ? null : d <= 0 ? 'באותו יום' : d === 1 ? 'למחרת' : d <= 3 ? '2–3 ימים' : '4 ימים ומעלה'; };
   const order = (rows, keys) => keys.map(k => rows.find(r => r.k === k)).filter(Boolean);
-  return `<div class="mhead"><h1>פילוחים וניהול עסקי</h1><label class="row" style="gap:8px"><span class="muted">שנת פנייה</span><select class="inp" id="stYear" style="width:auto">${ys.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}<option value="all" ${y === 'all' ? 'selected' : ''}>כל השנים</option></select></label></div>
+  return `<div class="mhead"><h1>פילוחים וניהול עסקי</h1><div class="radios stview"><button type="button" class="btn sm${S.sv !== 'pie' ? ' pri' : ''}" data-act="stView" data-v="table">טבלאות</button><button type="button" class="btn sm${S.sv === 'pie' ? ' pri' : ''}" data-act="stView" data-v="pie">עיגולים</button></div><label class="row" style="gap:8px"><span class="muted">שנת פנייה</span><select class="inp" id="stYear" style="width:auto">${ys.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}<option value="all" ${y === 'all' ? 'selected' : ''}>כל השנים</option></select></label></div>
   <div class="kpis">
    <div class="kpi"><span>פניות</span><b>${list.length}${cmp(list.length, prev.length)}</b><small>${prev.length ? 'שנה קודמת: ' + prev.length : '&nbsp;'}</small></div>
    <div class="kpi"><span>נסגרו · אחוז סגירה</span><b>${won.length} · ${dec ? stPct(won.length, dec) + '%' : '—'}</b><small>${lost.length} אבדו · ${list.filter(stOpen).length} עדיין פתוחות</small></div>
@@ -1556,7 +1578,7 @@ function aStats() {
   </div>
   <div class="panel" style="margin-bottom:16px"><h2>פניות לפי חודש ${y === 'all' ? '' : y}</h2><p class="muted stsub">פס בהיר: פניות · כהה: נסגרו${prev.length ? ' · קו: אותו חודש בשנה הקודמת' : ''}</p>
    <div class="stmonths">${byM.map(r => `<div class="stm"><div class="stcol"><i style="height:${r.n / mmax * 100}%"></i><i class="w" style="height:${r.w / mmax * 100}%"></i>${prev.length ? `<em style="bottom:${r.p / mmax * 100}%"></em>` : ''}</div><b>${r.n || ''}</b><small>${HEB_M[r.m].slice(0, 3)}</small></div>`).join('')}</div></div>
-  <div class="stgrid">
+  <div class="stgrid${S.sv === 'pie' ? ' pie' : ''}">
    ${stTable('לפי מקור הפנייה', 'מאיפה מגיעות הפניות, ואיזה מקור באמת סוגר', stBreak(list, e => SRC[e.source] || 'לא סומן'), null, {days: 1})}
    ${stTable('לפי סוג אירוע', '', stBreak(list, e => (ETYPES[e.etype] || {}).he || e.etype), null, {days: 1})}
    ${stTable('לפי סוג לקוח', 'פרטי · מפיק · חו״ל', stBreak(list, e => (CTYPE[e.ctype] || [e.ctype])[0]), null, {days: 1})}
@@ -1902,6 +1924,7 @@ const ACT={
  mDel:t=>{ev(S.portalEv).songs.splice(+t.dataset.i,1);render()},
  mAdd:t=>{const lang=S.plang||ev(S.portalEv).lang;const k=+t.dataset.k;const name=k<0?T[lang].p.add_m:EXTRA_MOMENTS[lang][k];ev(S.portalEv).songs.push({m:{[lang]:name,he:name},list:[],note:''});render()},
  saveSongs:()=>{const e=ev(S.portalEv);e.songsFinal=true;log(e,'הלקוח שמר רשימת שירים סופית');render();toast(T[S.plang||e.lang].p.saved)},
+ stView:t=>{S.sv=t.dataset.v;render()},
  shotLead:()=>{window.__shots=[];openModal(`<h2 style="font-size:24px;margin-bottom:12px">פנייה מצילום מסך</h2>
   <label class="drop" id="shotDrop" style="display:block;cursor:pointer"><input type="file" id="shotFiles" accept="image/*" multiple style="display:none"><b>גררו לכאן צילומי מסך, הדביקו (Ctrl+V) או לחצו לבחירה</b><br>אפשר כמה צילומים של אותה שיחה</label>
   <div id="shotList" class="muted" style="margin:10px 0;font-size:14px"></div>
