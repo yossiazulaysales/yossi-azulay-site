@@ -503,6 +503,13 @@ table.t tr.click:hover td{background:var(--soft)}
 .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--acc);width:0}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.stbar{position:relative;height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}.stbar i{position:absolute;inset-block:0;inset-inline-start:0;background:#e3cf9f;border-radius:6px}.stbar i.w{background:var(--acc)}
+.stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.stp h2{margin-bottom:2px}.stsub{font-size:13.5px;margin:0 0 8px}
+.sttab th{font-size:12.5px;color:var(--muted);font-weight:500}.sttab td{font-size:14.5px;padding:8px 6px}
+.stup{color:var(--ok);font-size:14px}.stdn{color:var(--bad);font-size:14px}
+.stmonths{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end}.stm{text-align:center;font-size:12.5px}.stm b{display:block;font-size:13px}.stm small{color:var(--muted)}
+.stcol{position:relative;height:120px;background:var(--soft);border-radius:8px;overflow:hidden}.stcol i{position:absolute;bottom:0;inset-inline:0;background:#e3cf9f}.stcol i.w{background:var(--acc);inset-inline:25%}.stcol em{position:absolute;inset-inline:0;height:2px;background:var(--ink);opacity:.5}
+@media (max-width:900px){.stgrid{grid-template-columns:minmax(0,1fr)}}
 .chats{display:grid;gap:14px}.chatit{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:14px}
 .chatit img{width:130px;border-radius:10px;border:1px solid var(--line);display:block}.ocr{white-space:pre-wrap;font-size:14px;background:var(--soft);border-radius:10px;padding:10px;margin-top:6px;max-height:260px;overflow:auto}
 @media (max-width:600px){.chatit{grid-template-columns:90px minmax(0,1fr)}.chatit img{width:90px}}
@@ -800,6 +807,7 @@ function totals(qt,lang='he'){
 
 /* ================= ICONS ================= */
 const IC={
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M4 13h5l1.5 2.5h3L15 13h5"/></svg>',
  board:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>',
@@ -1388,7 +1396,7 @@ function aClients(){
  <p class="muted" style="font-size:14px">כל פנייה מקבלת מספר לקוח קבוע, גם אם לא נסגרה. גם לקוחות שלא סגרו ותאריכים תפוסים נשארים במאגר. בשלב הבא נייבא לכאן את כל הלקוחות מהקבצים ומהמיילים הישנים.</p>`;
 }
 const lostBtns=e=>stIdx(e)>=0&&stIdx(e)<5?`<button class="btn sm" type="button" data-act="lost" data-id="${e.id}">${e.ctype==='producer'?'לא רלוונטי':'לא סגר'}</button><button class="btn sm" type="button" data-act="taken" data-id="${e.id}">תאריך תפוס</button>`:'';
-const NAV_ALL=[['dash','לוח בקרה',IC.dash],['inbox','פניות נכנסות',IC.inbox],['board','לוח פניות',IC.board],['events','כל האירועים',IC.list],['cal','יומן',IC.cal],['money','תשלומים וקבלות',IC.money],['clients','לקוחות ומפיקים',IC.people],['songs','ספריית שירים',IC.music],['templates','תבניות הודעות',IC.inbox],['auto','אוטומציות',IC.bolt],['settings','הגדרות',IC.gear]];
+const NAV_ALL=[['dash','לוח בקרה',IC.dash],['stats','פילוחים',IC.chart],['inbox','פניות נכנסות',IC.inbox],['board','לוח פניות',IC.board],['events','כל האירועים',IC.list],['cal','יומן',IC.cal],['money','תשלומים וקבלות',IC.money],['clients','לקוחות ומפיקים',IC.people],['songs','ספריית שירים',IC.music],['templates','תבניות הודעות',IC.inbox],['auto','אוטומציות',IC.bolt],['settings','הגדרות',IC.gear]];
 const NAV=NAV_ALL.filter(n=>!['auto'].includes(n[0]));
 function adminView(){
  document.documentElement.lang='he';document.documentElement.dir='rtl';
@@ -1397,7 +1405,7 @@ function adminView(){
  let main='';
  if(['auto'].includes(S.admin))S.admin='dash';
  if(S.ev)main=evDetail(ev(S.ev));
- else main=({dash:aDash,inbox:aInbox,board:aBoard,events:aEvents,cal:aCal,money:aMoney,clients:aClients,songs:aSongs,templates:aTemplates,auto:aAuto,settings:aSettings})[S.admin]();
+ else main=({dash:aDash,stats:aStats,inbox:aInbox,board:aBoard,events:aEvents,cal:aCal,money:aMoney,clients:aClients,songs:aSongs,templates:aTemplates,auto:aAuto,settings:aSettings})[S.admin]();
  return `<div class="admin"><aside class="rail"><div class="logo"><img src="logo-full-dark.png" alt="Yossi Azulay" style="width:150px;height:auto;display:block"><small style="margin-top:8px">מערכת ניהול</small></div>
  ${NAV.map(n=>`<button type="button" data-nav="${n[0]}" aria-current="${!S.ev&&S.admin===n[0]}">${n[2]}<span>${n[1]}</span>${badges[n[0]]?`<span class="badge">${badges[n[0]]}</span>`:''}</button>`).join('')}
  <div class="foot">מחובר: ${esc((window.__crmUser||{}).email||'')}<br><button type="button" id="signout" style="margin-top:6px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit">יציאה</button></div></aside><main class="main">${main}</main></div>`;
@@ -1409,12 +1417,7 @@ function aDash(){
  const ilsIn=EVENTS.filter(e=>e.quote.cur==='ILS'&&stIdx(e)>=5&&stIdx(e)<8).reduce((s,e)=>s+totals(e.quote).total,0);
  const pend=a.filter(x=>x.act==='receipt').length;
  return `<div class="mhead"><h1>${(h=>h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<21?'ערב טוב':'לילה טוב')(new Date().getHours())}, יוסי</h1><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
- <div class="kpis">
-  <div class="kpi"><span>פניות פתוחות</span><b>${openQ.length}</b><small>${EVENTS.filter(e=>e.status==='lead').length} חדשות · ${EVENTS.filter(e=>e.status==='quote').length} הצעות פתוחות</small></div>
-  <div class="kpi"><span>אירועים סגורים קדימה</span><b>${upcoming.length}</b><small>הקרוב: ${upcoming[0]?dshort(upcoming[0].date):'—'}</small></div>
-  <div class="kpi"><span>צפי הכנסות בארץ (₪)</span><b>${money(ilsIn)}</b><small>אירועים סגורים, כולל מע״מ</small></div>
-  <div class="kpi" style="${pend?'border-color:var(--bad)':''}"><span>קבלות להפקה</span><b style="color:${pend?'var(--bad)':'inherit'}">${pend}</b><small>כסף נכנס, קבלה עוד לא הופקה</small></div>
- </div>
+ ${stDashTop()}
  <div class="grid2"><div class="panel"><h2>דורש טיפול <span class="tag" style="background:var(--accbg);color:var(--acc)">${a.length}</span></h2>
   <div class="alist">${a.length?a.map(x=>`<div class="aitem"><span class="dot" style="background:${x.c}"></span><div class="t">${esc(x.t)}<small>${esc(x.s)}</small></div>${x.act==='receipt'?`<button class="btn sm" type="button" data-act="receiptCopy" data-id="${x.id}" data-k="${x.k}">העתקת פרטים</button><button class="btn sm pri" type="button" data-act="receiptDone" data-id="${x.id}" data-k="${x.k}">הופקה ✓</button>`:x.act==='tpl'?`<button class="btn sm wa" type="button" data-act="tplSend" data-id="${x.id}" data-k="${x.k}">הודעה מוכנה</button><button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`:x.act==='follow'?`<button class="btn sm wa" type="button" data-act="followUp" data-id="${x.id}">מעקב בוואטסאפ</button>`:x.act==='songsLink'?`<button class="btn sm wa" type="button" data-act="songsLink" data-id="${x.id}">שליחת קישור</button>`:`<button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`}</div>`).join(''):'<div class="empty">אין משימות פתוחות 🎉</div>'}</div></div>
   <div class="panel"><h2>אירועים קרובים</h2><div class="alist">${upcoming.map(e=>`<div class="aitem" data-open="${e.id}" style="cursor:pointer"><div style="text-align:center;min-width:46px"><b style="font-family:'Frank Ruhl Libre';font-size:24px;line-height:1">${new Date(e.date+'T12:00').getDate()}</b><small>${new Intl.DateTimeFormat('he-IL',{month:'short'}).format(new Date(e.date+'T12:00'))}</small></div><div class="t"><b>${esc(e.client)}</b><small>${esc(L(ETYPES[e.etype],'he'))} · ${esc(e.city)}</small></div>${stChip(e.status)}</div>`).join('')}</div>
@@ -1543,6 +1546,7 @@ function evDetail(e){
   <label>כנריות / נגנים נוספים<input class="inp" data-f="extraMusicians" value="${esc(e.extraMusicians||'')}"></label>
   <label>מנהל מופע<input class="inp" data-f="showManager" value="${esc(e.showManager||'')}"></label>
   <label>הגברה<input class="inp" data-f="sound" value="${esc(e.sound)}"></label>
+  <label>הומלץ על ידי<input class="inp" data-f="referredBy" list="refList" value="${esc(e.referredBy||'')}" placeholder="לקוח / מפיק / מקום שהמליץ"><datalist id="refList">${[...new Set(EVENTS.flatMap(x=>[x.client,x.producer,x.venue]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>
   <label>מקור הפנייה<select data-f="source">${Object.entries(SRC).map(([k,v])=>`<option value="${k}" ${k===e.source?'selected':''}>${v}</option>`).join('')}</select></label>
   ${e.quote.abroad?`<label>מלון<select data-f="hotelApproved"><option value="0" ${!e.hotelApproved?'selected':''}>ממתין לאישור שם ומיקום</option><option value="1" ${e.hotelApproved?'selected':''}>אושר ✓</option></select></label>`:''}
   ${e.quote.abroad||e.ctype==='abroad'?`<label>טיסות<input class="inp" data-f="flightsInfo" value="${esc(e.flightsInfo||'')}"></label><label>מלונות<input class="inp" data-f="hotelsInfo" value="${esc(e.hotelsInfo||'')}"></label>`:''}
@@ -1830,6 +1834,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='stYear'){S.sy=t.value;render();return}
  if(t.id==='shotFiles'){shotQueue([...t.files]);return}
  if(t.id==='chatUp'){const x=ev(S.ev);const files=[...t.files];toast('שומר וקורא את הטקסט…');shotAdd(x,files,($('#chatSrc')||{}).value||'whatsapp').then(g=>toast('הצילום נשמר'+(g.length?' · זוהו: '+g.join(', '):'')));return}
  if(t.dataset.tl!==undefined){S.tlang=t.value;render();return}
@@ -1863,6 +1868,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 window.__crm={EVENTS,S,render,newEvent,log,fromHash,go,toast:typeof toast==='function'?toast:()=>{}};
 }
 </script>
+<script src="crm-stats.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1890,6 +1896,8 @@ const daysAgoIso = n => { const t = today(); t.setDate(t.getDate() - n); return 
 const daysSince = s => Math.round((today() - new Date(s + 'T12:00')) / 864e5);
 
 function toStore(e){
+  const sa = e.statusAt || (e.statusAt = {});   // התאריך שבו הכרטיס הגיע לכל שלב (לפילוחים)
+  if (e.status && !sa[e.status]) sa[e.status] = iso(new Date());
   for (const [k, at] of DAYF) { if (e[k] != null && !e[at]) e[at] = daysAgoIso(e[k]); }
   const o = JSON.parse(JSON.stringify(e));
   for (const [k] of DAYF) delete o[k];
