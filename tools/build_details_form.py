@@ -49,7 +49,7 @@ T = {
 }
 ETYPES = [('wedding', {'he':'חתונה – כניסה לחופה','en':'Wedding – Ceremony','fr':'Mariage – Cérémonie','es':'Boda – Ceremonia'}),
  ('tefillin', {'he':'בר מצווה – הנחת תפילין','en':'Bar Mitzvah – Tefillin','fr':'Bar Mitzvah – Téfilines','es':'Bar Mitzvá – Tefilín'}),
- ('aliyah', {'he':'בר מצווה – עלייה לתורה','en':'Bar Mitzvah – Torah reading','fr':'Bar Mitzvah – Montée à la Torah','es':'Bar Mitzvá – Lectura de la Torá'}),
+ ('aliyah', {'he':'בר מצווה – אירוע','en':'Bar Mitzvah – Event','fr':'Bar Mitzvah – Événement','es':'Bar Mitzvá – Evento'}),
  ('henna', {'he':'חינה – מופע אוריינטלי','en':'Henna – Oriental show','fr':'Henné – Spectacle oriental','es':'Henna – Espectáculo oriental'}),
  ('other', {'he':'אחר','en':'Other','fr':'Autre','es':'Otro'})]
 ENGINE = 'https://script.google.com/macros/s/AKfycbxgf-vyvWs3TWF9I361Bhh0WOLfWL4Xn4k3Tt8r9B40dE4xtprB8vE2yoAaJmeUGicQLw/exec'

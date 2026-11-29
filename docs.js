@@ -80,7 +80,7 @@ const pageL=(inner,n,N,meta,logo,en)=>`<section class="pg"><div class="hdl"><img
 /* ---------------- texts ---------------- */
 const ET={
  wedding:{en:'Wedding Ceremony',he:'כניסה לחופה',enW:'the wedding ceremony',heW:'טקס החופה'},
- aliyah:{en:'Bar Mitzvah – Aliyah',he:'בר מצווה – עלייה לתורה',enW:'the Bar Mitzvah celebration',heW:'חגיגת בר המצווה'},
+ aliyah:{en:'Bar Mitzvah – Event',he:'בר מצווה – אירוע',enW:'the Bar Mitzvah celebration',heW:'חגיגת בר המצווה'},
  tefillin:{en:'Bar Mitzvah – Tefillin',he:'בר מצווה – הנחת תפילין',enW:'the Bar Mitzvah celebration',heW:'חגיגת בר המצווה'},
  barevent:{en:'Bar Mitzvah – Event',he:'בר מצווה – אירוע',enW:'the Bar Mitzvah celebration',heW:'חגיגת בר המצווה'},
  henna:{en:'Henna – Oriental Show',he:'חינה – מופע אוריינטלי',enW:'the henna celebration',heW:'חגיגת החינה'},

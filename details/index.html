@@ -78,7 +78,7 @@ textarea{min-height:80px;resize:vertical}
  <div class="head"><div><h2>מתחילים לתכנן את האירוע שלכם</h2><p>ממלאים פעם אחת, ומשם אנחנו מטפלים בכל השאר.</p></div></div>
  <form id="f" novalidate>
   <fieldset><legend><span>01</span>פרטי האירוע</legend>
-   <div class="lbl"><span>סוג האירוע <span class="req">*</span></span><div class="chips"><label><input type="radio" name="etype" value="wedding" checked>חתונה – כניסה לחופה</label><label><input type="radio" name="etype" value="tefillin">בר מצווה – הנחת תפילין</label><label><input type="radio" name="etype" value="aliyah">בר מצווה – עלייה לתורה</label><label><input type="radio" name="etype" value="henna">חינה – מופע אוריינטלי</label><label><input type="radio" name="etype" value="other">אחר</label></div></div>
+   <div class="lbl"><span>סוג האירוע <span class="req">*</span></span><div class="chips"><label><input type="radio" name="etype" value="wedding" checked>חתונה – כניסה לחופה</label><label><input type="radio" name="etype" value="tefillin">בר מצווה – הנחת תפילין</label><label><input type="radio" name="etype" value="aliyah">בר מצווה – אירוע</label><label><input type="radio" name="etype" value="henna">חינה – מופע אוריינטלי</label><label><input type="radio" name="etype" value="other">אחר</label></div></div>
    <div class="two"><label><span>תאריך האירוע <span class="req">*</span></span><input name="date" type="date" required></label>
    <label><span>מקום האירוע <span class="req">*</span></span><input name="loc" required placeholder="אולם או עיר, אם כבר ידוע"></label></div>
    <label>שמות החתן והכלה / בר המצווה<input name="names"></label>
@@ -100,7 +100,7 @@ textarea{min-height:80px;resize:vertical}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyBQg7PvR6yxFbU_Lkpd4MvAq88fROldjZ0",authDomain:"yossi-azulay.firebaseapp.com",projectId:"yossi-azulay",storageBucket:"yossi-azulay.firebasestorage.app",messagingSenderId:"884186379961",appId:"1:884186379961:web:9d6559a66c97fc7ead8d68"}));
-const C={"lang": "he", "ok_t": "יצאנו לדרך!", "ok_s": "קיבלנו את כל הפרטים, ואנחנו כבר מתחילים לטפל באירוע שלכם. בשלב הבא נשלח לכם הצעת מחיר מסודרת.", "wa": "לשאלות בוואטסאפ", "fail": "השליחה לא הצליחה. אפשר לשלוח לנו בוואטסאפ", "req": "שדה חובה", "labels": {"date": "תאריך האירוע", "loc": "מקום האירוע", "phone": "טלפון", "email": "מייל", "heard": "איך שמעתם עלינו?"}, "types": {"wedding": "חתונה – כניסה לחופה", "tefillin": "בר מצווה – הנחת תפילין", "aliyah": "בר מצווה – עלייה לתורה", "henna": "חינה – מופע אוריינטלי", "other": "אחר"}};
+const C={"lang": "he", "ok_t": "יצאנו לדרך!", "ok_s": "קיבלנו את כל הפרטים, ואנחנו כבר מתחילים לטפל באירוע שלכם. בשלב הבא נשלח לכם הצעת מחיר מסודרת.", "wa": "לשאלות בוואטסאפ", "fail": "השליחה לא הצליחה. אפשר לשלוח לנו בוואטסאפ", "req": "שדה חובה", "labels": {"date": "תאריך האירוע", "loc": "מקום האירוע", "phone": "טלפון", "email": "מייל", "heard": "איך שמעתם עלינו?"}, "types": {"wedding": "חתונה – כניסה לחופה", "tefillin": "בר מצווה – הנחת תפילין", "aliyah": "בר מצווה – אירוע", "henna": "חינה – מופע אוריינטלי", "other": "אחר"}};
 const f=document.getElementById('f'),toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)};
 f.addEventListener('submit',async e=>{
  e.preventDefault();
