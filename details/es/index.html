@@ -3,7 +3,7 @@
 <head>
 <base href="/">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Apertura de expediente | Yossi Azulay</title>
+<title>Planeemos su evento | Yossi Azulay</title>
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:wght@400;500&family=Frank+Ruhl+Libre:wght@300;400&family=Heebo:wght@300;400;500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
@@ -72,10 +72,10 @@ textarea{min-height:80px;resize:vertical}
 <header class="top"><img src="logo-mark.png" alt=""><div class="wm">YOSSI AZULAY</div><div class="cap office">Oficina de Yossi Azulay · Gestión y reservas</div></header>
 <section class="hero">
  <figure><img src="details-chuppah.webp" alt="" width="1400" height="932"></figure>
- <div><h1 class="metal">¡Mazal Tov!</h1><p>Nos alegra mucho que nos hayan elegido para su evento. Para abrir su expediente y enviarles todos los detalles, complete algunos datos.</p><ol class="track" id="track"><li class="on"><b>1</b><span>Expediente abierto</span></li><li class=""><b>2</b><span>Presupuesto</span></li><li class=""><b>3</b><span>Formulario de reserva</span></li><li class=""><b>4</b><span>Su evento</span></li></ol></div>
+ <div><h1 class="metal">¡Mazal Tov!</h1><p>Nos alegra mucho que nos hayan elegido para su evento. Para empezar a preparar todo para ustedes, nos encantaría conocerlos a ustedes y a su evento.</p><ol class="track" id="track"><li class="on"><b>1</b><span>Conocernos</span></li><li class=""><b>2</b><span>Presupuesto</span></li><li class=""><b>3</b><span>Formulario de reserva</span></li><li class=""><b>4</b><span>Su evento</span></li></ol></div>
 </section>
 <main class="sheet"><div class="card" id="card">
- <div class="head"><div><h2>Formulario de apertura de expediente</h2><p>Se completa una sola vez, y nosotros nos ocupamos del resto.</p></div></div>
+ <div class="head"><div><h2>Empecemos a planear su evento</h2><p>Se completa una sola vez, y nosotros nos ocupamos del resto.</p></div></div>
  <form id="f" novalidate>
   <fieldset><legend><span>01</span>El evento</legend>
    <div class="lbl"><span>Tipo de evento <span class="req">*</span></span><div class="chips"><label><input type="radio" name="etype" value="wedding" checked>Boda – Ceremonia</label><label><input type="radio" name="etype" value="tefillin">Bar Mitzvá – Tefilín</label><label><input type="radio" name="etype" value="aliyah">Bar Mitzvá – Lectura de la Torá</label><label><input type="radio" name="etype" value="henna">Henna – Espectáculo oriental</label><label><input type="radio" name="etype" value="other">Otro</label></div></div>
@@ -92,7 +92,7 @@ textarea{min-height:80px;resize:vertical}
    <label><span>¿Cómo nos conoció? <span class="req">*</span></span><small>Si alguien nos recomendó, nos encantaría saberlo</small><input name="heard" required></label>
    <label>¿Algo más?<small>Su idea, el ambiente, peticiones especiales</small><textarea name="notes" rows="3"></textarea></label>
   </fieldset>
-  <div class="foot"><small>Sus datos se guardan en el expediente de su evento y se usan solo para gestionarlo.</small><button class="btn-gold cap" type="submit">Enviar y abrir expediente</button></div>
+  <div class="foot"><small>Sus datos quedan en nuestra oficina y se usan solo para su evento.</small><button class="btn-gold cap" type="submit">Comenzar</button></div>
  </form>
 </div></main>
 <div class="toast" id="toast" role="status"></div>
@@ -100,7 +100,7 @@ textarea{min-height:80px;resize:vertical}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyBQg7PvR6yxFbU_Lkpd4MvAq88fROldjZ0",authDomain:"yossi-azulay.firebaseapp.com",projectId:"yossi-azulay",storageBucket:"yossi-azulay.firebasestorage.app",messagingSenderId:"884186379961",appId:"1:884186379961:web:9d6559a66c97fc7ead8d68"}));
-const C={"lang": "es", "ok_t": "Su expediente está abierto", "ok_s": "Recibimos todos sus datos y su expediente ya está en nuestra oficina. A continuación le enviaremos un presupuesto detallado.", "wa": "Preguntas por WhatsApp", "fail": "No se pudo enviar. Escríbanos por WhatsApp", "req": "Obligatorio", "labels": {"date": "Fecha del evento", "loc": "Lugar", "phone": "Teléfono", "email": "Correo electrónico", "heard": "¿Cómo nos conoció?"}, "types": {"wedding": "חתונה – כניסה לחופה", "tefillin": "בר מצווה – הנחת תפילין", "aliyah": "בר מצווה – עלייה לתורה", "henna": "חינה – מופע אוריינטלי", "other": "אחר"}};
+const C={"lang": "es", "ok_t": "¡Ya estamos en marcha!", "ok_s": "Recibimos todos sus datos y ya nos estamos ocupando de su evento. A continuación le enviaremos un presupuesto detallado.", "wa": "Preguntas por WhatsApp", "fail": "No se pudo enviar. Escríbanos por WhatsApp", "req": "Obligatorio", "labels": {"date": "Fecha del evento", "loc": "Lugar", "phone": "Teléfono", "email": "Correo electrónico", "heard": "¿Cómo nos conoció?"}, "types": {"wedding": "חתונה – כניסה לחופה", "tefillin": "בר מצווה – הנחת תפילין", "aliyah": "בר מצווה – עלייה לתורה", "henna": "חינה – מופע אוריינטלי", "other": "אחר"}};
 const f=document.getElementById('f'),toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)};
 f.addEventListener('submit',async e=>{
  e.preventDefault();
@@ -109,7 +109,7 @@ f.addEventListener('submit',async e=>{
  const btn=f.querySelector('button');btn.disabled=true;
  const lead={source:'link',lang:C.lang,etype:d.etype||'wedding',date:d.date,loc:d.loc,name:d.name||'',phone:d.phone,email:d.email,heard:d.heard,names:d.names||'',notes:d.notes||''};
  const store=addDoc(collection(db,'leads'),Object.assign({},lead,{status:'new',createdAt:serverTimestamp()})).then(ref=>{fetch('https://script.google.com/macros/s/AKfycbxgf-vyvWs3TWF9I361Bhh0WOLfWL4Xn4k3Tt8r9B40dE4xtprB8vE2yoAaJmeUGicQLw/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({lead:ref.id}),keepalive:true}).catch(()=>{});return ref});
- const body={_subject:'טופס פתיחת תיק: '+(d.name||'')+' · '+d.date,_template:'table',_captcha:'false','שפה':C.lang,'סוג אירוע':C.types[d.etype]||'','תאריך':d.date,'מקום':d.loc,'שם':d.name||'','טלפון':d.phone,'מייל':d.email,'שמעו עלינו':d.heard,'שמות':d.names||'','הערות':d.notes||'',_replyto:d.email};
+ const body={_subject:'טופס פרטי אירוע: '+(d.name||'')+' · '+d.date,_template:'table',_captcha:'false','שפה':C.lang,'סוג אירוע':C.types[d.etype]||'','תאריך':d.date,'מקום':d.loc,'שם':d.name||'','טלפון':d.phone,'מייל':d.email,'שמעו עלינו':d.heard,'שמות':d.names||'','הערות':d.notes||'',_replyto:d.email};
  const mail=fetch('https://formsubmit.co/ajax/Yossiazulaysales@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0});
  const rs=await Promise.allSettled([store,mail]);
  if(rs.some(r=>r.status==='fulfilled')){

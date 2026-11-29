@@ -3,7 +3,7 @@
 <head>
 <base href="/">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>טופס פתיחת תיק אירוע | יוסי אזולאי</title>
+<title>מתחילים לתכנן את האירוע | יוסי אזולאי</title>
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:wght@400;500&family=Frank+Ruhl+Libre:wght@300;400&family=Heebo:wght@300;400;500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
@@ -72,10 +72,10 @@ textarea{min-height:80px;resize:vertical}
 <header class="top"><img src="logo-mark.png" alt=""><div class="wm">YOSSI AZULAY</div><div class="cap office">משרד יוסי אזולאי · ניהול והזמנות</div></header>
 <section class="hero">
  <figure><img src="details-chuppah.webp" alt="" width="1400" height="932"></figure>
- <div><h1 class="metal">מזל טוב!</h1><p>איזה כיף שבחרתם בנו לאירוע שלכם. כדי לפתוח לכם תיק אירוע במשרד ולשלוח לכם את כל הפרטים, נשמח למלא יחד כמה פרטים.</p><ol class="track" id="track"><li class="on"><b>1</b><span>פתיחת תיק</span></li><li class=""><b>2</b><span>הצעת מחיר</span></li><li class=""><b>3</b><span>טופס הזמנה</span></li><li class=""><b>4</b><span>האירוע שלכם</span></li></ol></div>
+ <div><h1 class="metal">מזל טוב!</h1><p>איזה כיף שבחרתם בנו לאירוע שלכם. כדי שנתחיל להכין עבורכם את כל הפרטים, נשמח להכיר אתכם ואת האירוע.</p><ol class="track" id="track"><li class="on"><b>1</b><span>היכרות</span></li><li class=""><b>2</b><span>הצעת מחיר</span></li><li class=""><b>3</b><span>טופס הזמנה</span></li><li class=""><b>4</b><span>האירוע שלכם</span></li></ol></div>
 </section>
 <main class="sheet"><div class="card" id="card">
- <div class="head"><div><h2>טופס פתיחת תיק אירוע</h2><p>ממלאים פעם אחת, ומשם אנחנו מטפלים בכל השאר.</p></div></div>
+ <div class="head"><div><h2>מתחילים לתכנן את האירוע שלכם</h2><p>ממלאים פעם אחת, ומשם אנחנו מטפלים בכל השאר.</p></div></div>
  <form id="f" novalidate>
   <fieldset><legend><span>01</span>פרטי האירוע</legend>
    <div class="lbl"><span>סוג האירוע <span class="req">*</span></span><div class="chips"><label><input type="radio" name="etype" value="wedding" checked>חתונה – כניסה לחופה</label><label><input type="radio" name="etype" value="tefillin">בר מצווה – הנחת תפילין</label><label><input type="radio" name="etype" value="aliyah">בר מצווה – עלייה לתורה</label><label><input type="radio" name="etype" value="henna">חינה – מופע אוריינטלי</label><label><input type="radio" name="etype" value="other">אחר</label></div></div>
@@ -92,7 +92,7 @@ textarea{min-height:80px;resize:vertical}
    <label><span>איך שמעתם עלינו? <span class="req">*</span></span><small>אם מישהו המליץ, נשמח לדעת</small><input name="heard" required></label>
    <label>משהו נוסף?<small>החזון, האווירה, בקשות מיוחדות</small><textarea name="notes" rows="3"></textarea></label>
   </fieldset>
-  <div class="foot"><small>הפרטים נשמרים בתיק האירוע שלכם במשרד ומשמשים רק לטיפול באירוע.</small><button class="btn-gold cap" type="submit">שליחה ופתיחת תיק</button></div>
+  <div class="foot"><small>הפרטים נשמרים אצלנו במשרד ומשמשים רק לטיפול באירוע שלכם.</small><button class="btn-gold cap" type="submit">יוצאים לדרך</button></div>
  </form>
 </div></main>
 <div class="toast" id="toast" role="status"></div>
@@ -100,7 +100,7 @@ textarea{min-height:80px;resize:vertical}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyBQg7PvR6yxFbU_Lkpd4MvAq88fROldjZ0",authDomain:"yossi-azulay.firebaseapp.com",projectId:"yossi-azulay",storageBucket:"yossi-azulay.firebasestorage.app",messagingSenderId:"884186379961",appId:"1:884186379961:web:9d6559a66c97fc7ead8d68"}));
-const C={"lang": "he", "ok_t": "תיק האירוע שלכם נפתח", "ok_s": "קיבלנו את כל הפרטים, והתיק כבר אצלנו במשרד. בשלב הבא נשלח לכם הצעת מחיר מסודרת.", "wa": "לשאלות בוואטסאפ", "fail": "השליחה לא הצליחה. אפשר לשלוח לנו בוואטסאפ", "req": "שדה חובה", "labels": {"date": "תאריך האירוע", "loc": "מקום האירוע", "phone": "טלפון", "email": "מייל", "heard": "איך שמעתם עלינו?"}, "types": {"wedding": "חתונה – כניסה לחופה", "tefillin": "בר מצווה – הנחת תפילין", "aliyah": "בר מצווה – עלייה לתורה", "henna": "חינה – מופע אוריינטלי", "other": "אחר"}};
+const C={"lang": "he", "ok_t": "יצאנו לדרך!", "ok_s": "קיבלנו את כל הפרטים, ואנחנו כבר מתחילים לטפל באירוע שלכם. בשלב הבא נשלח לכם הצעת מחיר מסודרת.", "wa": "לשאלות בוואטסאפ", "fail": "השליחה לא הצליחה. אפשר לשלוח לנו בוואטסאפ", "req": "שדה חובה", "labels": {"date": "תאריך האירוע", "loc": "מקום האירוע", "phone": "טלפון", "email": "מייל", "heard": "איך שמעתם עלינו?"}, "types": {"wedding": "חתונה – כניסה לחופה", "tefillin": "בר מצווה – הנחת תפילין", "aliyah": "בר מצווה – עלייה לתורה", "henna": "חינה – מופע אוריינטלי", "other": "אחר"}};
 const f=document.getElementById('f'),toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3200)};
 f.addEventListener('submit',async e=>{
  e.preventDefault();
@@ -109,7 +109,7 @@ f.addEventListener('submit',async e=>{
  const btn=f.querySelector('button');btn.disabled=true;
  const lead={source:'link',lang:C.lang,etype:d.etype||'wedding',date:d.date,loc:d.loc,name:d.name||'',phone:d.phone,email:d.email,heard:d.heard,names:d.names||'',notes:d.notes||''};
  const store=addDoc(collection(db,'leads'),Object.assign({},lead,{status:'new',createdAt:serverTimestamp()})).then(ref=>{fetch('https://script.google.com/macros/s/AKfycbxgf-vyvWs3TWF9I361Bhh0WOLfWL4Xn4k3Tt8r9B40dE4xtprB8vE2yoAaJmeUGicQLw/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({lead:ref.id}),keepalive:true}).catch(()=>{});return ref});
- const body={_subject:'טופס פתיחת תיק: '+(d.name||'')+' · '+d.date,_template:'table',_captcha:'false','שפה':C.lang,'סוג אירוע':C.types[d.etype]||'','תאריך':d.date,'מקום':d.loc,'שם':d.name||'','טלפון':d.phone,'מייל':d.email,'שמעו עלינו':d.heard,'שמות':d.names||'','הערות':d.notes||'',_replyto:d.email};
+ const body={_subject:'טופס פרטי אירוע: '+(d.name||'')+' · '+d.date,_template:'table',_captcha:'false','שפה':C.lang,'סוג אירוע':C.types[d.etype]||'','תאריך':d.date,'מקום':d.loc,'שם':d.name||'','טלפון':d.phone,'מייל':d.email,'שמעו עלינו':d.heard,'שמות':d.names||'','הערות':d.notes||'',_replyto:d.email};
  const mail=fetch('https://formsubmit.co/ajax/Yossiazulaysales@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0});
  const rs=await Promise.allSettled([store,mail]);
  if(rs.some(r=>r.status==='fulfilled')){
