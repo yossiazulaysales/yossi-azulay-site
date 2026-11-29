@@ -1728,7 +1728,7 @@ const ACT={
  shotLead:()=>{window.__shots=[];openModal(`<h2 style="font-size:24px;margin-bottom:12px">פנייה מצילום מסך</h2>
   <label class="drop" id="shotDrop" style="display:block;cursor:pointer"><input type="file" id="shotFiles" accept="image/*" multiple style="display:none"><b>גררו לכאן צילומי מסך, הדביקו (Ctrl+V) או לחצו לבחירה</b><br>אפשר כמה צילומים של אותה שיחה</label>
   <div id="shotList" class="muted" style="margin:10px 0;font-size:14px"></div>
-  <div class="fields" style="grid-template-columns:minmax(0,1fr)"><label>מאיפה הגיעה הפנייה <span class="tag" style="background:var(--badbg);color:var(--bad)">חובה</span><select id="shotSrc"><option value="">בחרו…</option>${SHOT_SRC.map(k=>`<option value="${k}">${SRC[k]}</option>`).join('')}</select></label></div>
+  <div class="fields" style="grid-template-columns:minmax(0,1fr)"><label><span>מאיפה הגיעה הפנייה <span class="tag" style="background:var(--badbg);color:var(--bad)">חובה</span></span><select id="shotSrc"><option value="">בחרו…</option>${SHOT_SRC.map(k=>`<option value="${k}">${SRC[k]}</option>`).join('')}</select></label></div>
   <p class="muted" style="font-size:14px">הצילום נשמר בכרטיס ובתיקיית הלקוח בדרייב. המערכת קוראת את הטקסט ומשלימה טלפון ומייל אם הם מופיעים.</p>
   <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-act="shotGo">פתיחת כרטיס</button><button class="btn" type="button" data-act="closeModal">ביטול</button></div>`)},
  shotGo:async t=>{const src=($('#shotSrc')||{}).value;const files=window.__shots||[];
