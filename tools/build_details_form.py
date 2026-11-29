@@ -190,8 +190,9 @@ f.addEventListener('submit',async e=>{{
 </html>
 '''
 
-for lang in T:
+if __name__ == '__main__':
+  for lang in T:
     d = root/('details' if lang == 'he' else f'details/{lang}')
     d.mkdir(parents=True, exist_ok=True)
     (d/'index.html').write_text(page(lang), encoding='utf-8')
-print('built details form:', ', '.join(T))
+  print('built details form:', ', '.join(T))

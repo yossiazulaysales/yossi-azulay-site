@@ -147,18 +147,19 @@ function processLeads_(onlyId) {
         {fields: {status: {stringValue: 'work'}, claimedBy: {stringValue: 'engine'}}});
     } catch (_) { return; }
     if (count === null) count = fsList_('events').length;
-    const lang = l.lang || 'he', he = lang === 'he';
+    const lang = l.lang || 'he', he = lang === 'he', prod = l.source === 'producer';
     const created = String(l.createdAt || new Date().toISOString());
     const createdOn = Utilities.formatDate(new Date(created), TZ, 'yyyy-MM-dd');
     const at = Utilities.formatDate(new Date(), TZ, 'HH:mm');
     const e = {id: newId_(), clientNo: 'C-' + (1001 + count++), quoteNo: '', contractNo: '', client: l.name || '—', couple: l.names || '',
-      ctype: he ? 'private' : 'abroad', etype: l.etype || 'wedding', date: l.date || '', hours: '', venue: '', city: l.loc || '',
-      country: he ? 'ישראל' : '', phone: l.phone || '', email: l.email || '', lang, source: 'form', team: 'yossi', status: 'lead',
+      ctype: prod ? 'producer' : he ? 'private' : 'abroad', producer: prod ? (l.producer || l.name || '') : undefined,
+      etype: l.etype || 'wedding', date: l.date || '', hours: l.hours || '', venue: l.venue || '', city: l.city || l.loc || '',
+      country: he ? 'ישראל' : '', phone: l.phone || '', email: l.email || '', lang, source: prod ? 'producer' : 'form', team: 'yossi', status: 'lead',
       contract: 'none', music: '', sound: '', suppliers: [], createdOn, fromLink: l.source === 'link' || undefined,
       notes: [l.heard ? 'שמעו עלינו: ' + l.heard : '', l.notes || ''].filter(Boolean).join(' · '),
-      log: [{t: l.source === 'link' ? 'נפתחה מטופס פרטי האירוע (קישור אישי)' : 'נפתחה מטופס באתר', at}]};
+      log: [{t: prod ? 'פנייה ממפיק דרך טופס המפיקים' : l.source === 'link' ? 'נפתחה מטופס פרטי האירוע (קישור אישי)' : 'נפתחה מטופס באתר', at}]};
     let mailed = false;
-    try { mailed = sendLinksMail_(e.email, e.client, lang); } catch (err) { e.log.unshift({t: 'מייל הלינקים לא נשלח: ' + String(err).slice(0, 80), at}); }
+    if (!prod) try { mailed = sendLinksMail_(e.email, e.client, lang); } catch (err) { e.log.unshift({t: 'מייל הלינקים לא נשלח: ' + String(err).slice(0, 80), at}); }
     if (mailed) { e.linksMailedOn = createdOn; e.log.unshift({t: 'נשלח ללקוח מייל עם קישור לסרטונים', at}); }
     const j = JSON.stringify(e), now = new Date().toISOString();
     fsReq_('patch', '/events/' + e.id + '?currentDocument.exists=false', {fields: {data: {stringValue: j}, client: {stringValue: e.client},
