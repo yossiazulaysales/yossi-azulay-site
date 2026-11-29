@@ -71,9 +71,9 @@ button,input,textarea{font:inherit;color:inherit}
 .top img{width:46px;height:auto}
 .wm{font-family:Cinzel,"Frank Ruhl Libre",serif;font-size:20px;letter-spacing:.26em;color:#8a5c2e;line-height:1}
 .top .office{color:var(--muted)}
-.hero{max-width:860px;margin:26px auto 0;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,52px);align-items:center}
-.hero figure{margin:0;aspect-ratio:4/5;overflow:hidden;box-shadow:0 22px 50px -28px rgba(35,24,18,.5)}
-.hero figure img{width:100%;height:100%;object-fit:cover;object-position:46% 40%;display:block}
+.hero{max-width:980px;margin:26px auto 0;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,52px);align-items:center}
+.hero figure{margin:0;aspect-ratio:3/2;overflow:hidden;box-shadow:0 22px 50px -28px rgba(35,24,18,.5)}
+.hero figure img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;display:block}
 .hero h1{font-size:clamp(46px,7vw,76px);margin-bottom:14px}
 .hero p{margin:0 0 22px;font-size:18px;color:#3d2c22}
 .track{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -145,18 +145,18 @@ def page(lang):
  <div class="head"><div><h2>{t["form"]}</h2><p>{t["formsub"]}</p></div></div>
  <form id="f" novalidate>
   <fieldset><legend><span>01</span>{t["sec"][0]}</legend>
-   <div class="lbl">{t["type"]} {R}<div class="chips">{chips}</div></div>
-   <div class="two"><label>{t["date"]} {R}<input name="date" type="date" required></label>
-   <label>{t["loc"]} {R}<input name="loc" required placeholder="{t["loc_s"]}"></label></div>
+   <div class="lbl"><span>{t["type"]} {R}</span><div class="chips">{chips}</div></div>
+   <div class="two"><label><span>{t["date"]} {R}</span><input name="date" type="date" required></label>
+   <label><span>{t["loc"]} {R}</span><input name="loc" required placeholder="{t["loc_s"]}"></label></div>
    <label>{t["names"]}<input name="names"></label>
   </fieldset>
   <fieldset><legend><span>02</span>{t["sec"][1]}</legend>
    <label>{t["name"]}<input name="name" autocomplete="name"></label>
-   <div class="two"><label>{t["phone"]} {R}<input name="phone" type="tel" dir="ltr" required autocomplete="tel"></label>
-   <label>{t["email"]} {R}<input name="email" type="email" dir="ltr" required autocomplete="email"></label></div>
+   <div class="two"><label><span>{t["phone"]} {R}</span><input name="phone" type="tel" dir="ltr" required autocomplete="tel"></label>
+   <label><span>{t["email"]} {R}</span><input name="email" type="email" dir="ltr" required autocomplete="email"></label></div>
   </fieldset>
   <fieldset><legend><span>03</span>{t["sec"][2]}</legend>
-   <label>{t["heard"]} {R}<small>{t["heard_s"]}</small><input name="heard" required></label>
+   <label><span>{t["heard"]} {R}</span><small>{t["heard_s"]}</small><input name="heard" required></label>
    <label>{t["notes"]}<small>{t["notes_s"]}</small><textarea name="notes" rows="3"></textarea></label>
   </fieldset>
   <div class="foot"><small>{t["privacy"]}</small><button class="btn-gold cap" type="submit">{t["send"]}</button></div>
