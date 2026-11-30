@@ -1774,7 +1774,7 @@ function evDetail(e){
   b=`<div class="panel">${(e.log||[]).map(l=>`<div class="aitem" style="margin-bottom:6px"><div class="t">${esc(l.t)}</div><small class="muted">${esc(l.at)}</small></div>`).join('')}<div class="aitem"><div class="t">הפנייה נפתחה · מקור: ${SRC[e.source]}</div></div></div>`;
  }
  return `<div class="mhead"><button class="btn sm" type="button" data-act="back">→ חזרה</button><h1>${esc(e.client)}</h1><span class="muted">${esc(e.clientNo)}</span>${stChip(e.status)}${ctChip(e.ctype)}${lostBtns(e)}
-  <a class="btn wa" href="https://wa.me/${e.phone.replace(/\D/g,'').replace(/^0/,'972')}">וואטסאפ</a><button class="btn" type="button" data-act="sharePortal">קישור לאזור האישי</button><button class="btn" type="button" data-act="openPortal">תצוגה מקדימה: האזור האישי של הלקוח</button></div>
+  ${e.phone?`<a class="btn wa" href="https://wa.me/${e.phone.replace(/\D/g,'').replace(/^0/,'972')}">וואטסאפ</a>`:''}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gmLink(e.email,gmSubj(e),'')}">ג׳ימייל</a>`:''}<button class="btn" type="button" data-act="sharePortal">קישור לאזור האישי</button><button class="btn" type="button" data-act="openPortal">תצוגה מקדימה: האזור האישי של הלקוח</button></div>
  <div class="muted">${esc(L(ETYPES[e.etype],'he'))} · ${esc(dfmt(e.date,'he',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${esc([e.venue,e.city,e.country].filter(Boolean).join(', '))} · ${money(tt.total,e.quote.cur)}</div>
  <div class="tabs">${tabs.map(([k,l])=>`<button type="button" data-evtab="${k}" aria-current="${S.evTab===k}">${l}</button>`).join('')}</div>${b}`;
 }
@@ -1887,7 +1887,7 @@ function docSend(e,kind){
   :(he?`שלום ${nm},\nמצורף טופס ההזמנה לחתימה.\nההזמנה נכנסת לתוקף עם החתימה ותשלום מקדמה בשיעור ${d.depositPct}%.\n\nמנהל האמן`
   :`Hello ${nm},\nPlease find attached the performance agreement for your signature.\nThe booking is confirmed upon signature and a ${d.depositPct}% advance payment.\n\nArtist Manager`);
  const su=isQ?(he?`הצעת מחיר ${e.quoteNo} – יוסי אזולאי`:`Quotation ${e.quoteNo} – Yossi Azulay`):(he?`טופס הזמנה ${e.contractNo} – יוסי אזולאי`:`Performance Agreement ${e.contractNo} – Yossi Azulay`);
- const gm=`https://mail.google.com/mail/?authuser=yossiazulaysales@gmail.com&view=cm&fs=1&to=${encodeURIComponent(e.email||'')}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(txt)}`;
+ const gm=gmLink(e.email,su,txt);
  openModal(`<h2 style="font-size:24px;margin-bottom:10px">${isQ?'שליחת הצעת מחיר':'שליחת טופס הזמנה'}</h2><div class="bub out" style="max-width:100%;white-space:pre-wrap">${esc(txt)}</div>
   <p class="muted" style="font-size:14px">שמרו קודם את ה-PDF, ואז צרפו אותו להודעה.</p>
   <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${e.phone?`<a class="btn wa" target="_blank" rel="noopener" href="${waLink(e.phone,txt)}">וואטסאפ</a>`:''}<a class="btn" target="_blank" rel="noopener" href="${gm}">Gmail</a>
@@ -1900,8 +1900,14 @@ function docMark(e,kind){
 }
 function fitDocs(){document.querySelectorAll('.docwrap').forEach(w=>{const f=w.querySelector('.docframe');if(!f)return;const px=793.7,sc=Math.min(1,w.clientWidth/px);f.style.transform=`scale(${sc})`;const n=(f.contentDocument&&f.contentDocument.querySelectorAll('.pg').length)||2;w.style.height=(1122.5*n*sc)+'px';f.style.height=(1122.5*n)+'px';f.onload=()=>fitDocs()})}
 window.addEventListener('resize',()=>{if(S.view==='portal')fitDocs()});
+/* פתיחת מייל חדש בג׳ימייל עם הנמען, הנושא והטקסט: באייפון באפליקציית Gmail, באנדרואיד באפליקציית המייל, במחשב בג׳ימייל של יוסי */
+function gmLink(to,su,body){const E=encodeURIComponent,ua=navigator.userAgent;
+ if(/iPhone|iPad|iPod/.test(ua))return `googlegmail:///co?to=${E(to||'')}&subject=${E(su||'')}&body=${E(body||'')}`;
+ if(/Android/.test(ua))return `mailto:${E(to||'')}?subject=${E(su||'')}&body=${E(body||'')}`;
+ return `https://mail.google.com/mail/?authuser=yossiazulaysales@gmail.com&view=cm&fs=1&to=${E(to||'')}&su=${E(su||'')}&body=${E(body||'')}`}
+const gmSubj=e=>({he:'יוסי אזולאי',en:'Yossi Azulay',fr:'Yossi Azulay',es:'Yossi Azulay'})[e.lang]||'יוסי אזולאי';
 function waLink(phone,text){return `https://wa.me/${String(phone).replace(/\D/g,'').replace(/^0/,'972')}?text=${encodeURIComponent(text)}`}
-function waModal(e,text,title){openModal(`<h2 style="font-size:24px;margin-bottom:10px">${esc(title)}</h2><div class="bub out" style="max-width:100%">${esc(text)}</div><div class="row" style="margin-top:14px"><a class="btn wa" href="${waLink(e.phone,text)}">פתיחה בוואטסאפ</a><button class="btn" type="button" data-act="copyText">העתקה</button><button class="btn" type="button" data-act="closeModal">סגירה</button></div><p class="muted" style="font-size:13px">בגרסה האמיתית אפשר לשלוח ישירות דרך WhatsApp Business בלי לצאת מהמערכת.</p>`);$('#mbox').dataset.text=text}
+function waModal(e,text,title){openModal(`<h2 style="font-size:24px;margin-bottom:10px">${esc(title)}</h2><div class="bub out" style="max-width:100%">${esc(text)}</div><div class="row" style="margin-top:14px">${e.phone?`<a class="btn wa" href="${waLink(e.phone,text)}">פתיחה בוואטסאפ</a>`:''}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gmLink(e.email,gmSubj(e),text)}">פתיחה בג׳ימייל</a>`:''}<button class="btn" type="button" data-act="copyText">העתקה</button><button class="btn" type="button" data-act="closeModal">סגירה</button></div><p class="muted" style="font-size:13px">בגרסה האמיתית אפשר לשלוח ישירות דרך WhatsApp Business בלי לצאת מהמערכת.</p>`);$('#mbox').dataset.text=text}
 
 const ACT={
  docOpen:t=>docOpen(ev(S.ev),t.dataset.k),
@@ -2154,6 +2160,12 @@ async function saveAll(){
     for (const k in lastSaved) delete lastSaved[k];
   } finally { saving = false; }
 }
+/* עדכון מסך שמגיע מהרקע (שמירה, מנוע, הגדרות) לא מצייר מחדש בזמן שמקלידים בשדה –
+   אחרת בטלפון המקלדת נסגרת והמסך קופץ. העדכון נדחה עד שיוצאים מהשדה. */
+const editing = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || (a.tagName === 'INPUT' && !/^(checkbox|radio|file|button|submit)$/.test(a.type))); };
+let pendingRender = false;
+const softRender = () => { if (editing()) { pendingRender = true; return; } origRender(); };
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !editing()) { pendingRender = false; origRender(); } }, 350));
 const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveAll, 700); };
 const origRender = C.render;
 C.render = function(){ const r = origRender.apply(this, arguments); scheduleSave(); return r; };
@@ -2226,8 +2238,10 @@ onAuthStateChanged(auth, user => {
   gate.innerHTML = `<div class="gbox"><img src="logo-mark.png" alt=""><h2>טוען נתונים…</h2></div>`;
   let first = true;
   unsubE = onSnapshot(collection(db, 'events'), snap => {
+    let changed = false;
     snap.docChanges().forEach(ch => {
       if (ch.doc.metadata.hasPendingWrites) return;
+      changed = true;
       const id = ch.doc.id, i = C.EVENTS.findIndex(x => x.id === id);
       if (ch.type === 'removed') { if (i >= 0) C.EVENTS.splice(i, 1); delete lastSaved[id]; return; }
       const raw = ch.doc.data().data;
@@ -2238,15 +2252,15 @@ onAuthStateChanged(auth, user => {
     });
     C.EVENTS.sort((a, b) => String(a.date).localeCompare(String(b.date)));
     if (first) { first = false; started = true; gate.innerHTML = ''; C.fromHash(); }
-    else origRender();
+    else if (changed) softRender();     // שמירה שלנו עצמנו לא מציירת את המסך מחדש
   }, err => showGate('שגיאה בטעינת הנתונים: ' + (err.code || err.message)));
-  onSnapshot(doc(db, 'settings', 'main'), d => { if (d.metadata.hasPendingWrites) return; Object.assign(window.SETTINGS, d.data()||{}); if (started && !(C.S.view==='admin' && C.S.admin==='settings')) origRender(); });
-  onSnapshot(collection(db, 'engine'), snap => { window.ENGINE = window.ENGINE || {}; snap.forEach(d => window.ENGINE[d.id] = d.data()); if (started) origRender(); }, () => {});
+  onSnapshot(doc(db, 'settings', 'main'), d => { if (d.metadata.hasPendingWrites) return; Object.assign(window.SETTINGS, d.data()||{}); if (started && !(C.S.view==='admin' && C.S.admin==='settings')) softRender(); });
+  onSnapshot(collection(db, 'engine'), snap => { window.ENGINE = window.ENGINE || {}; snap.forEach(d => window.ENGINE[d.id] = d.data()); if (started) softRender(); }, () => {});
   onSnapshot(collection(db, 'portal'), snap => {
     let any = [];
     snap.forEach(d => { const x = d.data(); if (!x.resp || !x.eventId) return; const e = C.EVENTS.find(v => v.id === x.eventId); if (!e) return;
       const sig = JSON.stringify(x.resp); if (e.portalSeen === sig) return; e.portalSeen = sig; any = any.concat(applyResp(e, x.resp).map(t => e.client + ': ' + t)); });
-    if (any.length) { origRender(); saveAll(); C.toast(any[0] + (any.length > 1 ? ' (+' + (any.length-1) + ')' : '')); }
+    if (any.length) { softRender(); saveAll(); C.toast(any[0] + (any.length > 1 ? ' (+' + (any.length-1) + ')' : '')); }
   }, () => {});
   unsubL = onSnapshot(query(collection(db, 'leads'), where('status', '==', 'new')), snap => {
     snap.docs.forEach(d => claimLead(d.id, d.data()).catch(err => console.error('lead', err)));
