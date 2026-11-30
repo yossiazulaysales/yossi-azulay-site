@@ -1774,7 +1774,7 @@ function evDetail(e){
   b=`<div class="panel">${(e.log||[]).map(l=>`<div class="aitem" style="margin-bottom:6px"><div class="t">${esc(l.t)}</div><small class="muted">${esc(l.at)}</small></div>`).join('')}<div class="aitem"><div class="t">הפנייה נפתחה · מקור: ${SRC[e.source]}</div></div></div>`;
  }
  return `<div class="mhead"><button class="btn sm" type="button" data-act="back">→ חזרה</button><h1>${esc(e.client)}</h1><span class="muted">${esc(e.clientNo)}</span>${stChip(e.status)}${ctChip(e.ctype)}${lostBtns(e)}
-  ${e.phone?`<a class="btn wa" href="https://wa.me/${e.phone.replace(/\D/g,'').replace(/^0/,'972')}">וואטסאפ</a>`:''}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gmLink(e.email,gmSubj(e),'')}">ג׳ימייל</a>`:''}<button class="btn" type="button" data-act="sharePortal">קישור לאזור האישי</button><button class="btn" type="button" data-act="openPortal">תצוגה מקדימה: האזור האישי של הלקוח</button></div>
+  ${e.phone?`<a class="btn wa" href="https://wa.me/${e.phone.replace(/\D/g,'').replace(/^0/,'972')}">וואטסאפ</a>`:`<button class="btn wa" type="button" data-act="needContact" data-k="phone">וואטסאפ</button>`}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gmLink(e.email,gmSubj(e),'')}">ג׳ימייל</a>`:`<button class="btn" type="button" data-act="needContact" data-k="email">ג׳ימייל</button>`}<button class="btn" type="button" data-act="sharePortal">קישור לאזור האישי</button><button class="btn" type="button" data-act="openPortal">תצוגה מקדימה: האזור האישי של הלקוח</button></div>
  <div class="muted">${esc(L(ETYPES[e.etype],'he'))} · ${esc(dfmt(e.date,'he',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${esc([e.venue,e.city,e.country].filter(Boolean).join(', '))} · ${money(tt.total,e.quote.cur)}</div>
  <div class="tabs">${tabs.map(([k,l])=>`<button type="button" data-evtab="${k}" aria-current="${S.evTab===k}">${l}</button>`).join('')}</div>${b}`;
 }
@@ -1890,7 +1890,7 @@ function docSend(e,kind){
  const gm=gmLink(e.email,su,txt);
  openModal(`<h2 style="font-size:24px;margin-bottom:10px">${isQ?'שליחת הצעת מחיר':'שליחת טופס הזמנה'}</h2><div class="bub out" style="max-width:100%;white-space:pre-wrap">${esc(txt)}</div>
   <p class="muted" style="font-size:14px">שמרו קודם את ה-PDF, ואז צרפו אותו להודעה.</p>
-  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${e.phone?`<a class="btn wa" target="_blank" rel="noopener" href="${waLink(e.phone,txt)}">וואטסאפ</a>`:''}<a class="btn" target="_blank" rel="noopener" href="${gm}">Gmail</a>
+  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${e.phone?`<a class="btn wa" target="_blank" rel="noopener" href="${waLink(e.phone,txt)}">וואטסאפ</a>`:`<button class="btn wa" type="button" data-act="needContact" data-k="phone">וואטסאפ</button>`}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gm}">ג׳ימייל</a>`:`<button class="btn" type="button" data-act="needContact" data-k="email">ג׳ימייל</button>`}
   <button class="btn pri" type="button" data-act="docMark" data-k="${kind}">סימון כנשלח</button><button class="btn" type="button" data-act="closeModal">סגירה</button></div>`);
 }
 function docMark(e,kind){
@@ -1907,7 +1907,7 @@ function gmLink(to,su,body){const E=encodeURIComponent,ua=navigator.userAgent;
  return `https://mail.google.com/mail/?authuser=yossiazulaysales@gmail.com&view=cm&fs=1&to=${E(to||'')}&su=${E(su||'')}&body=${E(body||'')}`}
 const gmSubj=e=>({he:'יוסי אזולאי',en:'Yossi Azulay',fr:'Yossi Azulay',es:'Yossi Azulay'})[e.lang]||'יוסי אזולאי';
 function waLink(phone,text){return `https://wa.me/${String(phone).replace(/\D/g,'').replace(/^0/,'972')}?text=${encodeURIComponent(text)}`}
-function waModal(e,text,title){openModal(`<h2 style="font-size:24px;margin-bottom:10px">${esc(title)}</h2><div class="bub out" style="max-width:100%">${esc(text)}</div><div class="row" style="margin-top:14px">${e.phone?`<a class="btn wa" href="${waLink(e.phone,text)}">פתיחה בוואטסאפ</a>`:''}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gmLink(e.email,gmSubj(e),text)}">פתיחה בג׳ימייל</a>`:''}<button class="btn" type="button" data-act="copyText">העתקה</button><button class="btn" type="button" data-act="closeModal">סגירה</button></div><p class="muted" style="font-size:13px">בגרסה האמיתית אפשר לשלוח ישירות דרך WhatsApp Business בלי לצאת מהמערכת.</p>`);$('#mbox').dataset.text=text}
+function waModal(e,text,title){openModal(`<h2 style="font-size:24px;margin-bottom:10px">${esc(title)}</h2><div class="bub out" style="max-width:100%">${esc(text)}</div><div class="row" style="margin-top:14px">${e.phone?`<a class="btn wa" href="${waLink(e.phone,text)}">פתיחה בוואטסאפ</a>`:`<button class="btn wa" type="button" data-act="needContact" data-k="phone">פתיחה בוואטסאפ</button>`}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gmLink(e.email,gmSubj(e),text)}">פתיחה בג׳ימייל</a>`:`<button class="btn" type="button" data-act="needContact" data-k="email">פתיחה בג׳ימייל</button>`}<button class="btn" type="button" data-act="copyText">העתקה</button><button class="btn" type="button" data-act="closeModal">סגירה</button></div><p class="muted" style="font-size:13px">בגרסה האמיתית אפשר לשלוח ישירות דרך WhatsApp Business בלי לצאת מהמערכת.</p>`);$('#mbox').dataset.text=text}
 
 const ACT={
  docOpen:t=>docOpen(ev(S.ev),t.dataset.k),
@@ -1930,6 +1930,7 @@ const ACT={
  mDel:t=>{ev(S.portalEv).songs.splice(+t.dataset.i,1);render()},
  mAdd:t=>{const lang=S.plang||ev(S.portalEv).lang;const k=+t.dataset.k;const name=k<0?T[lang].p.add_m:EXTRA_MOMENTS[lang][k];ev(S.portalEv).songs.push({m:{[lang]:name,he:name},list:[],note:''});render()},
  saveSongs:()=>{const e=ev(S.portalEv);e.songsFinal=true;log(e,'הלקוח שמר רשימת שירים סופית');render();toast(T[S.plang||e.lang].p.saved)},
+ needContact:t=>{const k=t.dataset.k;closeModal();S.evTab='details';render();toast(k==='phone'?'אין מספר טלפון בכרטיס. הוסיפו אותו כאן ונסו שוב':'אין כתובת מייל בכרטיס. הוסיפו אותה כאן ונסו שוב');setTimeout(()=>{const f=document.querySelector(`[data-f="${k}"]`);if(f){f.scrollIntoView({block:'center'});f.focus()}},80)},
  stView:t=>{S.sv=t.dataset.v;render()},
  shotLead:()=>{window.__shots=[];openModal(`<h2 style="font-size:24px;margin-bottom:12px">פנייה מצילום מסך</h2>
   <label class="drop" id="shotDrop" style="display:block;cursor:pointer"><input type="file" id="shotFiles" accept="image/*" multiple style="display:none"><b>גררו לכאן צילומי מסך, הדביקו (Ctrl+V) או לחצו לבחירה</b><br>אפשר כמה צילומים של אותה שיחה</label>
