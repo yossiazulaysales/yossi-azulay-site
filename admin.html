@@ -1778,7 +1778,7 @@ function evDetail(e){
  } else {
   b=`<div class="panel">${(e.log||[]).map(l=>`<div class="aitem" style="margin-bottom:6px"><div class="t">${esc(l.t)}</div><small class="muted">${esc(l.at)}</small></div>`).join('')}<div class="aitem"><div class="t">הפנייה נפתחה · מקור: ${SRC[e.source]}</div></div></div>`;
  }
- return `<div class="mhead"><button class="btn sm" type="button" data-act="back">→ חזרה</button><h1>${esc(e.client)}</h1><span class="muted">${esc(e.clientNo)}</span>${stChip(e.status)}${ctChip(e.ctype)}${lostBtns(e)}
+ return `<div class="mhead"><button class="btn sm" type="button" data-act="back">→ חזרה</button><h1>${esc(e.client)}</h1><span class="muted">${esc(e.clientNo)}</span>${stChip(e.status)}${ctChip(e.ctype)}${lostBtns(e)}<button class="btn sm" type="button" data-act="dupOpen">כפול / מחיקה</button>
   ${e.phone?`<a class="btn wa" href="https://wa.me/${e.phone.replace(/\D/g,'').replace(/^0/,'972')}">וואטסאפ</a>`:`<button class="btn wa" type="button" data-act="needContact" data-k="phone">וואטסאפ</button>`}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gmLink(e.email,gmSubj(e),'')}">ג׳ימייל</a>`:`<button class="btn" type="button" data-act="needContact" data-k="email">ג׳ימייל</button>`}<button class="btn" type="button" data-act="sharePortal">קישור לאזור האישי</button><button class="btn" type="button" data-act="openPortal">תצוגה מקדימה: האזור האישי של הלקוח</button></div>
  <div class="muted">${esc(L(ETYPES[e.etype],'he'))} · ${esc(dfmt(e.date,'he',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${esc([e.venue,e.city,e.country].filter(Boolean).join(', '))} · ${money(tt.total,e.quote.cur)}</div>
  <div class="tabs">${tabs.map(([k,l])=>`<button type="button" data-evtab="${k}" aria-current="${S.evTab===k}">${l}</button>`).join('')}</div>${b}`;
@@ -1969,6 +1969,28 @@ const ACT={
  stView:t=>{S.sv=t.dataset.v;render()},
  availOk:t=>{const e=ev(t.dataset.id||S.ev);const d=new Date();e.availOk=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;log(e,'זמינות נבדקה: התאריך פנוי');render();toast('סומן: התאריך פנוי. השלב הבא הוא הצעת מחיר')},
  goQuote:t=>{S.ev=t.dataset.id||S.ev;S.evTab='quote';render()},
+ dupOpen:()=>{const e=ev(S.ev);const others=EVENTS.filter(x=>x.id!==e.id).sort((a,b)=>String(a.client).localeCompare(String(b.client),'he'));
+  openModal(`<h2 style="font-size:24px;margin-bottom:6px">כרטיס כפול או מיותר</h2><p class="muted" style="font-size:14px;margin:0 0 14px">${esc(e.client)} · ${esc(e.clientNo||'')}${e.date?' · '+esc(dshort(e.date)):''}</p>
+  <div class="panel" style="margin:0 0 12px"><h3 class="lh" style="margin-top:0">מיזוג לכרטיס אחר</h3><p class="muted" style="font-size:14px">כל מה שחסר בכרטיס שתבחרו (טלפון, מייל, הערות, צילומי שיחה, היסטוריה, הצעת מחיר אם אין לו) יועבר אליו, והכרטיס הזה יימחק.</p>
+   <select id="dupTarget" class="inp"><option value="">בחרו את הכרטיס שנשאר…</option>${others.map(x=>`<option value="${x.id}">${esc(x.client)}${x.date?' · '+esc(dshort(x.date)):''} · ${esc(stage(x.status)[1])}</option>`).join('')}</select>
+   <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-act="dupMerge">מיזוג</button></div></div>
+  <div class="panel" style="margin:0 0 12px"><h3 class="lh" style="margin-top:0">מחיקת הכרטיס</h3><p class="muted" style="font-size:14px">לפנייה כפולה, בדיקה או טעות. הכרטיס יימחק, וגם האירוע שלו ביומן והתיקייה בדרייב (התיקייה עוברת לפח ל-30 יום).</p>
+   ${e.quoteNo||e.contractNo||e.pay.deposit.received?'<p style="color:var(--bad);font-size:14px">שימו לב: לכרטיס הזה כבר יש הצעת מחיר / חוזה / תשלום.</p>':''}
+   <button class="btn" type="button" data-act="dupDelete" style="color:var(--bad);border-color:var(--bad)">מחיקה</button></div>
+  <div id="dupConfirm"></div><button class="btn" type="button" data-act="closeModal">ביטול</button>`)},
+ dupMerge:()=>{const tid=($('#dupTarget')||{}).value;if(!tid){toast('בחרו לאיזה כרטיס למזג');return}const t=ev(tid),e=ev(S.ev);
+  $('#dupConfirm').innerHTML=`<div class="nextstep" style="background:var(--warnbg);color:var(--warn)">למזג את "${esc(e.client)}" לתוך "${esc(t.client)}" ולמחוק את "${esc(e.client)}"? <button class="btn sm pri" type="button" data-act="dupMergeGo" data-id="${t.id}">כן, למזג</button></div>`},
+ dupMergeGo:async b=>{const t=ev(b.dataset.id),d=ev(S.ev);if(!t||!d)return;b.disabled=true;
+  for(const f of ['client','couple','phone','email','venue','city','country','date','hours','referredBy','producer','etype','lang'])if(!String(t[f]||'').trim()&&String(d[f]||'').trim())t[f]=d[f];
+  if(d.notes&&!(t.notes||'').includes(d.notes))t.notes=[t.notes,d.notes].filter(Boolean).join(' · ');
+  if(d.chats&&d.chats.length)t.chats=(t.chats||[]).concat(d.chats);
+  if(d.quoteNo&&!t.quoteNo){for(const f of ['quoteNo','quoteDate','quoteSentDays','quoteSentOn','doc','quote'])if(d[f]!=null)t[f]=d[f];if(stIdx(d)>stIdx(t)&&!isSide(d))t.status=d.status}
+  if(d.availOk&&!t.availOk)t.availOk=d.availOk;
+  t.log=(t.log||[]).concat((d.log||[]).map(l=>({t:l.t+' (מהכרטיס הכפול)',at:l.at})));log(t,'מוזג כרטיס כפול: '+d.client+' '+(d.clientNo||''));
+  try{await window.__delEvent(d.id)}catch(err){toast('המחיקה נכשלה: '+(err.code||err.message));return}
+  closeModal();S.ev=t.id;S.evTab='details';render();toast('הכרטיסים מוזגו')},
+ dupDelete:()=>{const e=ev(S.ev);$('#dupConfirm').innerHTML=`<div class="nextstep" style="background:var(--badbg);color:var(--bad)">למחוק את "${esc(e.client)}" לצמיתות? <button class="btn sm" type="button" data-act="dupDeleteGo" style="color:var(--bad);border-color:var(--bad)">כן, למחוק</button></div>`},
+ dupDeleteGo:async b=>{const e=ev(S.ev);b.disabled=true;try{await window.__delEvent(e.id)}catch(err){toast('המחיקה נכשלה: '+(err.code||err.message));return}closeModal();S.ev=null;render();toast('הכרטיס נמחק')},
  quoteNew:()=>{const id='E'+Date.now().toString(36)+Math.floor(Math.random()*36**3).toString(36);
   S.draft=Object.assign(newEventRaw(),{id,draft:true,clientNo:'',client:'',date:'',country:'ישראל',source:'phone',quote:q('chuppah',{basePrice:0,feeMode:true}),log:[]});S.ev=id;S.evTab='quote';render()},
  nqCancel:()=>{S.draft=null;S.ev=null;render()},
@@ -2120,7 +2142,7 @@ window.__crm={EVENTS,S,render,newEvent,log,fromHash,go,toast:typeof toast==='fun
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, onSnapshot, doc, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot, doc, setDoc, deleteDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const fbApp = initializeApp({
   apiKey: "AIzaSyBQg7PvR6yxFbU_Lkpd4MvAq88fROldjZ0",
@@ -2183,6 +2205,13 @@ function applyResp(e, r){
   return ch;
 }
 let saveTimer = null, saving = false, started = false;
+/* מחיקת כרטיס: מהמערכת, ממסד הנתונים ומהאזור האישי. היומן והתיקייה בדרייב מתנקים בהרצה הבאה של המנוע */
+window.__delEvent = async id => {
+  const i = C.EVENTS.findIndex(x => x.id === id); const e = C.EVENTS[i];
+  if (i >= 0) C.EVENTS.splice(i, 1); delete lastSaved[id]; delete lastPortal[id];
+  await deleteDoc(doc(db, 'events', id));
+  if (e && e.portalToken) { try { await deleteDoc(doc(db, 'portal', e.portalToken)); } catch (_) {} }
+};
 async function saveAll(){
   if (!started || saving) return;
   saving = true;
