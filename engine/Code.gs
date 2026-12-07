@@ -478,3 +478,13 @@ function weeklyBackup() {
     payload: Utilities.newBlob(body).getBytes()});
   if (r.getResponseCode() !== 200) throw new Error('Dropbox upload ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
 }
+
+/* בדיקת זיהוי טקסט: מריצים מהעורך על צילום השיחה האחרון שהועלה, ורואים ביומן הביצוע את התוצאה או את השגיאה */
+function testOcr() {
+  const it = DriveApp.searchFiles("mimeType contains 'image/' and trashed = false");
+  let f = null; while (it.hasNext()) { const x = it.next(); if (!f || x.getDateCreated() > f.getDateCreated()) f = x; }
+  if (!f) { Logger.log('לא נמצאה תמונה'); return; }
+  Logger.log('קובץ: ' + f.getName() + ' · ' + f.getMimeType() + ' · ' + f.getSize() + ' bytes');
+  try { const t = ocr_(f.getBlob().getBytes(), f.getMimeType()); Logger.log('טקסט (' + t.length + ' תווים):\n' + t.slice(0, 1500)); }
+  catch (err) { Logger.log('שגיאה: ' + err); }
+}
