@@ -1923,12 +1923,16 @@ function docSend(e,kind){
   <button class="btn pri" type="button" data-act="docMark" data-k="${kind}">סימון כנשלח</button><button class="btn" type="button" data-act="closeModal">סגירה</button></div>`);
 }
 /* שליחה בוואטסאפ / ג׳ימייל מחלון השליחה = נשלח */
-document.addEventListener('click',x=>{const a=x.target.closest&&x.target.closest('a[data-mark]');if(!a)return;const e=ev(S.ev);if(e)setTimeout(()=>docMark(e,a.dataset.mark),400)});
-function docMark(e,kind){
- if(kind==='quote'){if(stIdx(e)<2)e.status='quote';e.quoteSentDays=0;delete e.quoteSentOn;log(e,'הצעת מחיר '+e.quoteNo+' נשלחה')}
- else{if(e.contract!=='signed')e.contract='sent';e.contractSentDays=0;delete e.contractSentOn;if(stIdx(e)<3)e.status='contract';log(e,'טופס הזמנה '+e.contractNo+' נשלח')}
- closeModal();render();toast('נרשם כנשלח');
+/* בטלפון האפליקציה נפתחת מיד והדף עובר לרקע, לכן הסימון והשמירה קורים ברגע הלחיצה, והמסך מתעדכן אחר כך */
+document.addEventListener('click',x=>{const a=x.target.closest&&x.target.closest('a[data-mark]');if(!a)return;const e=ev(S.ev);if(!e)return;
+ docMarkData(e,a.dataset.mark);try{window.__saveAll&&window.__saveAll()}catch(_){}
+ setTimeout(()=>{closeModal();render();toast('נרשם כנשלח')},300)},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view==='admin'&&!document.querySelector('#modal.on'))render()});
+function docMarkData(e,kind){
+ if(kind==='quote'){if(e.quoteSentDays===0&&e.status==='quote')return;if(stIdx(e)<2)e.status='quote';e.quoteSentDays=0;delete e.quoteSentOn;log(e,'הצעת מחיר '+e.quoteNo+' נשלחה')}
+ else{if(e.contractSentDays===0&&e.contract==='sent')return;if(e.contract!=='signed')e.contract='sent';e.contractSentDays=0;delete e.contractSentOn;if(stIdx(e)<3)e.status='contract';log(e,'טופס הזמנה '+e.contractNo+' נשלח')}
 }
+function docMark(e,kind){docMarkData(e,kind);closeModal();render();toast('נרשם כנשלח')}
 function fitDocs(){document.querySelectorAll('.docwrap').forEach(w=>{const f=w.querySelector('.docframe');if(!f)return;const px=793.7,sc=Math.min(1,w.clientWidth/px);f.style.transform=`scale(${sc})`;const n=(f.contentDocument&&f.contentDocument.querySelectorAll('.pg').length)||2;w.style.height=(1122.5*n*sc)+'px';f.style.height=(1122.5*n)+'px';f.onload=()=>fitDocs()})}
 window.addEventListener('resize',()=>{if(S.view==='portal')fitDocs()});
 /* פתיחת מייל חדש בג׳ימייל עם הנמען, הנושא והטקסט: באייפון באפליקציית Gmail, באנדרואיד באפליקציית המייל, במחשב בג׳ימייל של יוסי */
