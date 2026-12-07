@@ -362,9 +362,13 @@ function ocr_(bytes, mime) {
   const head = Utilities.newBlob('--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' +
     JSON.stringify({name: 'ocr-tmp', mimeType: 'application/vnd.google-apps.document'}) + '\r\n--' + bd + '\r\nContent-Type: ' + mime + '\r\n\r\n').getBytes();
   const tail = Utilities.newBlob('\r\n--' + bd + '--').getBytes();
-  const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&ocrLanguage=he',
-    {method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: head.concat(bytes).concat(tail), headers: {Authorization: 'Bearer ' + tok}, muteHttpExceptions: true});
-  if (r.getResponseCode() >= 300) throw new Error(r.getContentText().slice(0, 200));
+  let r = null;
+  for (const lang of ['iw', 'he', '']) {   // גוגל מזהה עברית בקוד iw; אם לא – בלי שפה
+    r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart' + (lang ? '&ocrLanguage=' + lang : ''),
+      {method: 'post', contentType: 'multipart/related; boundary=' + bd, payload: head.concat(bytes).concat(tail), headers: {Authorization: 'Bearer ' + tok}, muteHttpExceptions: true});
+    if (r.getResponseCode() < 300) break;
+  }
+  if (r.getResponseCode() >= 300) throw new Error(r.getContentText().slice(0, 300));
   const id = JSON.parse(r.getContentText()).id;
   try {
     const t = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '/export?mimeType=text/plain', {headers: {Authorization: 'Bearer ' + tok}, muteHttpExceptions: true});
