@@ -502,6 +502,7 @@ table.t tr.click:hover td{background:var(--soft)}
 .song small{color:var(--muted);display:block;font-size:12.5px}
 .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--acc);width:0}
+.click{cursor:pointer}.kpi.click:hover,.aitem.click:hover{box-shadow:0 0 0 2px var(--acc) inset}.row.click:hover{opacity:.8}
 .nextstep{background:var(--okbg);color:var(--ok);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
 .stbar{position:relative;height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}.stbar i{position:absolute;inset-block:0;inset-inline-start:0;background:#e3cf9f;border-radius:6px}.stbar i.w{background:var(--acc)}
@@ -1530,19 +1531,19 @@ function stDashTop() {
   const open = EVENTS.filter(stOpen), fol = EVENTS.filter(e => stOpen(e) && stFollow(e) || e.status === 'nurture');
   const src = stBreak(yr, e => SRC[e.source] || 'לא סומן'), mx = Math.max(1, ...src.map(r => r.n));
   return `<div class="kpis">
-  <div class="kpi"><span>פניות שנכנסו השנה</span><b>${yr.length}</b><small>החודש: ${mon.length}${lyN ? ` · שנה שעברה: ${lyN}` : ''}</small></div>
-  <div class="kpi"><span>נסגרו השנה</span><b>${wonY.length}</b><small>החודש: ${wonM.length}</small></div>
-  <div class="kpi"><span>אחוז סגירה השנה</span><b>${dec.length ? stPct(yr.filter(stWon).length, dec.length) + '%' : '—'}</b><small>מתוך ${dec.length} פניות שהוכרעו</small></div>
-  <div class="kpi"><span>הכנסות שנסגרו השנה</span><b>${stMoney(wonY.reduce((s, e) => s + stDeal(e), 0))}</b><small>עסקה ממוצעת: ${stMoney(stAvg(wonY.map(stDeal)))}</small></div>
+  <div class="kpi click" data-act="evf" data-k="inqY" title="לרשימה"><span>פניות שנכנסו השנה</span><b>${yr.length}</b><small>החודש: ${mon.length}${lyN ? ` · שנה שעברה: ${lyN}` : ''}</small></div>
+  <div class="kpi click" data-act="evf" data-k="wonY" title="לרשימה"><span>נסגרו השנה</span><b>${wonY.length}</b><small>החודש: ${wonM.length}</small></div>
+  <div class="kpi click" data-act="evf" data-k="@stats" title="לרשימה"><span>אחוז סגירה השנה</span><b>${dec.length ? stPct(yr.filter(stWon).length, dec.length) + '%' : '—'}</b><small>מתוך ${dec.length} פניות שהוכרעו</small></div>
+  <div class="kpi click" data-act="evf" data-k="@money" title="לרשימה"><span>הכנסות שנסגרו השנה</span><b>${stMoney(wonY.reduce((s, e) => s + stDeal(e), 0))}</b><small>עסקה ממוצעת: ${stMoney(stAvg(wonY.map(stDeal)))}</small></div>
  </div>
  <div class="kpis">
-  <div class="kpi"><span>בטיפול עכשיו</span><b>${open.length}</b><small>${EVENTS.filter(e => e.status === 'lead').length} חדשות · ${EVENTS.filter(e => e.status === 'checking').length} בבדיקת זמינות</small></div>
-  <div class="kpi" style="${fol.length ? 'border-color:var(--warn)' : ''}"><span>בפולו-אפ</span><b>${fol.length}</b><small>הצעה/חוזה ממתינים לתשובה · לא סגרו</small></div>
-  <div class="kpi"><span>אירועים סגורים קדימה</span><b>${EVENTS.filter(e => days(e.date) >= 0 && stIdx(e) >= 5 && stIdx(e) < 8).length}</b><small>מקדמה התקבלה, האירוע עוד לא היה</small></div>
-  <div class="kpi"><span>אבדו השנה</span><b>${yr.filter(stLost).length}</b><small>${SIDE.map(s => s[1].split(' ·')[0] + ' ' + yr.filter(e => e.status === s[0]).length).join(' · ')}</small></div>
+  <div class="kpi click" data-act="evf" data-k="open" title="לרשימה"><span>בטיפול עכשיו</span><b>${open.length}</b><small>${EVENTS.filter(e => e.status === 'lead').length} חדשות · ${EVENTS.filter(e => e.status === 'checking').length} בבדיקת זמינות</small></div>
+  <div class="kpi click" data-act="evf" data-k="follow" title="לרשימה" style="${fol.length ? 'border-color:var(--warn)' : ''}"><span>בפולו-אפ</span><b>${fol.length}</b><small>הצעה/חוזה ממתינים לתשובה · לא סגרו</small></div>
+  <div class="kpi click" data-act="evf" data-k="ahead" title="לרשימה"><span>אירועים סגורים קדימה</span><b>${EVENTS.filter(e => days(e.date) >= 0 && stIdx(e) >= 5 && stIdx(e) < 8).length}</b><small>מקדמה התקבלה, האירוע עוד לא היה</small></div>
+  <div class="kpi click" data-act="evf" data-k="lostY" title="לרשימה"><span>אבדו השנה</span><b>${yr.filter(stLost).length}</b><small>${SIDE.map(s => s[1].split(' ·')[0] + ' ' + yr.filter(e => e.status === s[0]).length).join(' · ')}</small></div>
  </div>
  <div class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">מקורות הפניות השנה</h2><button class="btn sm" type="button" data-nav="stats">לכל הפילוחים ←</button></div>
-  ${src.length ? src.map(r => `<div class="row" style="gap:8px;margin:6px 0"><span style="width:110px;font-size:14px">${esc(r.k)}</span><div class="stbar" style="flex:1;margin:0"><i style="width:${r.n / mx * 100}%"></i><i class="w" style="width:${r.won / mx * 100}%"></i></div><span style="width:150px;font-size:14px;text-align:end">${r.n} פניות · ${r.won} נסגרו${r.rate != null ? ' · ' + r.rate + '%' : ''}</span></div>`).join('') : '<p class="muted">עדיין אין פניות השנה</p>'}
+  ${src.length ? src.map(r => `<div class="row click" data-act="evf" data-k="src:${(Object.entries(SRC).find(([, v]) => v === r.k) || ['none'])[0]}" style="gap:8px;margin:6px 0"><span style="width:110px;font-size:14px">${esc(r.k)}</span><div class="stbar" style="flex:1;margin:0"><i style="width:${r.n / mx * 100}%"></i><i class="w" style="width:${r.won / mx * 100}%"></i></div><span style="width:150px;font-size:14px;text-align:end">${r.n} פניות · ${r.won} נסגרו${r.rate != null ? ' · ' + r.rate + '%' : ''}</span></div>`).join('') : '<p class="muted">עדיין אין פניות השנה</p>'}
   <p class="muted stsub">הפס הבהיר: פניות. הפס הכהה: נסגרו.</p></div>`;
 }
 
@@ -1619,9 +1620,9 @@ function aDash(){
  return `<div class="mhead"><h1>${(h=>h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<21?'ערב טוב':'לילה טוב')(new Date().getHours())}, יוסי</h1><button class="btn" type="button" data-act="quoteNew">📄 הצעת מחיר חדשה</button><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  ${stDashTop()}
  <div class="grid2"><div class="panel"><h2>דורש טיפול <span class="tag" style="background:var(--accbg);color:var(--acc)">${a.length}</span></h2>
-  <div class="alist">${a.length?a.map(x=>`<div class="aitem"><span class="dot" style="background:${x.c}"></span><div class="t">${esc(x.t)}<small>${esc(x.s)}</small></div>${x.act==='receipt'?`<button class="btn sm" type="button" data-act="receiptCopy" data-id="${x.id}" data-k="${x.k}">העתקת פרטים</button><button class="btn sm pri" type="button" data-act="receiptDone" data-id="${x.id}" data-k="${x.k}">הופקה ✓</button>`:x.act==='tpl'?`<button class="btn sm wa" type="button" data-act="tplSend" data-id="${x.id}" data-k="${x.k}">הודעה מוכנה</button><button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`:x.act==='avail'?`<button class="btn sm pri" type="button" data-act="availOk" data-id="${x.id}">✓ התאריך פנוי</button><button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`:x.act==='toQuote'?`<button class="btn sm pri" type="button" data-act="goQuote" data-id="${x.id}">להצעת המחיר</button>`:x.act==='follow'?`<button class="btn sm wa" type="button" data-act="followUp" data-id="${x.id}">מעקב בוואטסאפ</button>`:x.act==='songsLink'?`<button class="btn sm wa" type="button" data-act="songsLink" data-id="${x.id}">שליחת קישור</button>`:`<button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`}</div>`).join(''):'<div class="empty">אין משימות פתוחות 🎉</div>'}</div></div>
+  <div class="alist">${a.length?a.map(x=>`<div class="aitem${x.id?' click':''}"${x.id?` data-open="${x.id}" data-tab="${x.act==='receipt'?'pay':'path'}"`:''}><span class="dot" style="background:${x.c}"></span><div class="t">${esc(x.t)}<small>${esc(x.s)}</small></div>${x.act==='receipt'?`<button class="btn sm" type="button" data-act="receiptCopy" data-id="${x.id}" data-k="${x.k}">העתקת פרטים</button><button class="btn sm pri" type="button" data-act="receiptDone" data-id="${x.id}" data-k="${x.k}">הופקה ✓</button>`:x.act==='tpl'?`<button class="btn sm wa" type="button" data-act="tplSend" data-id="${x.id}" data-k="${x.k}">הודעה מוכנה</button><button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`:x.act==='avail'?`<button class="btn sm pri" type="button" data-act="availOk" data-id="${x.id}">✓ התאריך פנוי</button><button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`:x.act==='toQuote'?`<button class="btn sm pri" type="button" data-act="goQuote" data-id="${x.id}">להצעת המחיר</button>`:x.act==='follow'?`<button class="btn sm wa" type="button" data-act="followUp" data-id="${x.id}">מעקב בוואטסאפ</button>`:x.act==='songsLink'?`<button class="btn sm wa" type="button" data-act="songsLink" data-id="${x.id}">שליחת קישור</button>`:`<button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`}</div>`).join(''):'<div class="empty">אין משימות פתוחות 🎉</div>'}</div></div>
   <div class="panel"><h2>אירועים קרובים</h2><div class="alist">${upcoming.map(e=>`<div class="aitem" data-open="${e.id}" style="cursor:pointer"><div style="text-align:center;min-width:46px"><b style="font-family:'Frank Ruhl Libre';font-size:24px;line-height:1">${new Date(e.date+'T12:00').getDate()}</b><small>${new Intl.DateTimeFormat('he-IL',{month:'short'}).format(new Date(e.date+'T12:00'))}</small></div><div class="t"><b>${esc(e.client)}</b><small>${esc(L(ETYPES[e.etype],'he'))} · ${esc(e.city)}</small></div>${stChip(e.status)}</div>`).join('')}</div>
-  <div class="hr"></div><h2>מצב הפניות</h2>${STAGES.map(s=>{const n=EVENTS.filter(e=>e.status===s[0]).length;return `<div class="row" style="gap:8px;margin:4px 0"><span style="width:150px;font-size:14px">${s[1]}</span><div style="flex:1;height:10px;background:var(--soft);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${n*20}%;background:${s[2]}"></i></div><b style="width:18px;text-align:end">${n}</b></div>`}).join('')}</div></div>`;
+  <div class="hr"></div><h2>מצב הפניות</h2>${STAGES.map(s=>{const n=EVENTS.filter(e=>e.status===s[0]).length;return `<div class="row click" data-act="evf" data-k="st:${s[0]}" style="gap:8px;margin:4px 0"><span style="width:150px;font-size:14px">${s[1]}</span><div style="flex:1;height:10px;background:var(--soft);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${n*20}%;background:${s[2]}"></i></div><b style="width:18px;text-align:end">${n}</b></div>`}).join('')}</div></div>`;
 }
 function aInbox(){
  const th=INBOX.find(x=>x.id===S.thread)||INBOX[0];
@@ -1632,10 +1633,16 @@ function aInbox(){
  <div class="convbar">${th.producer?`<button class="btn pri" type="button" data-act="producerLead">＋ פנייה חדשה על כרטיס ${esc(th.producer)}</button>`:`<button class="btn wa" type="button" data-act="sendForm">שליחת טופס פרטים (${({he:'עברית',en:'English',fr:'Français',es:'Español'})[th.lang]})</button><button class="btn pri" type="button" data-act="threadLead">＋ יצירת פנייה</button>`}</div></div></div>
  <p class="muted" style="font-size:14px">בגרסה האמיתית: חיבור ל-WhatsApp Business ולאינסטגרם, והתשובה הראשונה יוצאת אוטומטית בשפת הפונה.</p>`;
 }
+/* מסננים שמגיעים מלחיצה על לוח הבקרה */
+function evfDef(k){const y=String(new Date().getFullYear());
+ if(k.startsWith('src:')){const s=k.slice(4);return ['מקור: '+(SRC[s]||'לא סומן'),e=>(e.source||'none')===s&&stInq(e).slice(0,4)===y]}
+ if(k.startsWith('st:')){const s=k.slice(3);return ['סטטוס: '+stage(s)[1],e=>e.status===s]}
+ return ({open:['בטיפול עכשיו',stOpen],follow:['בפולו-אפ',e=>stOpen(e)&&stFollow(e)||e.status==='nurture'],ahead:['אירועים סגורים קדימה',e=>days(e.date)>=0&&stIdx(e)>=5&&stIdx(e)<8],
+  inqY:['פניות שנכנסו השנה',e=>stInq(e).slice(0,4)===y],wonY:['נסגרו השנה',e=>stWonDate(e).slice(0,4)===y],lostY:['אבדו השנה',e=>stInq(e).slice(0,4)===y&&stLost(e)]})[k]||null}
 function aEvents(){
- const f=S.filter.toLowerCase();
- const list=EVENTS.filter(e=>!f||[e.client,e.couple,e.city,e.country,e.contractNo,e.phone,e.email,...(e.chats||[]).map(c=>c.text||'')].join(' ').toLowerCase().includes(f)).sort((a,b)=>a.date<b.date?-1:1);
- return `<div class="mhead"><h1>כל האירועים</h1><input class="inp" id="evsearch" placeholder="חיפוש לקוח, עיר, מספר חוזה" value="${esc(S.filter)}" style="min-width:240px"><button class="btn" type="button" data-act="quoteNew">📄 הצעת מחיר חדשה</button><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
+ const f=S.filter.toLowerCase();const FD=S.evf?evfDef(S.evf):null;
+ const list=EVENTS.filter(e=>!FD||FD[1](e)).filter(e=>!f||[e.client,e.couple,e.city,e.country,e.contractNo,e.phone,e.email,...(e.chats||[]).map(c=>c.text||'')].join(' ').toLowerCase().includes(f)).sort((a,b)=>a.date<b.date?-1:1);
+ return `<div class="mhead"><h1>${FD?esc(FD[0]):'כל האירועים'}</h1>${FD?`<button class="btn sm" type="button" data-act="evf" data-k="">✕ הצגת כל האירועים</button>`:''}<input class="inp" id="evsearch" placeholder="חיפוש לקוח, עיר, מספר חוזה" value="${esc(S.filter)}" style="min-width:240px"><button class="btn" type="button" data-act="quoteNew">📄 הצעת מחיר חדשה</button><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  <div class="panel scroll"><table class="t"><thead><tr><th>לקוח</th><th>סטטוס</th><th>סוג לקוח</th><th>סוג אירוע</th><th>תאריך</th><th>מקום</th><th>חוזה</th><th class="n">מחיר כולל</th><th class="n">מקדמה</th><th>קבלה</th><th>צוות</th></tr></thead><tbody>
  ${list.map(e=>{const tt=totals(e.quote);const d=e.pay.deposit;return `<tr class="click" data-open="${e.id}"><td><b>${esc(e.client)}</b><br><small class="muted">${esc(e.couple)}</small></td><td>${stChip(e.status)}</td><td>${ctChip(e.ctype)}</td><td>${esc(L(ETYPES[e.etype],'he'))}</td><td style="white-space:nowrap">${dshort(e.date)}</td><td>${esc(e.city)}, ${esc(e.country)}</td><td>${e.contract==='signed'?'<span class="tag" style="background:var(--okbg);color:var(--ok)">חתום</span>':e.contract==='sent'?'<span class="tag" style="background:var(--warnbg);color:var(--warn)">נשלח</span>':'<span class="muted">—</span>'} <small class="muted">${esc(e.contractNo)}</small></td><td class="n">${money(tt.total,e.quote.cur)}</td><td class="n">${d.received?money(tt.dep,e.quote.cur):'<span class="muted">—</span>'}</td><td>${d.receipt==='pending'?'<span class="tag" style="background:var(--badbg);color:var(--bad)">להפקה</span>':d.receipt?esc(d.receipt):'<span class="muted">ללא</span>'}</td><td style="white-space:nowrap">${e.team==='yossi'?'יוסי אזולאי':'יוסי + נגנים'}</td></tr>`}).join('')}
  </tbody></table></div>`;
@@ -1966,6 +1973,7 @@ const ACT={
  mAdd:t=>{const lang=S.plang||ev(S.portalEv).lang;const k=+t.dataset.k;const name=k<0?T[lang].p.add_m:EXTRA_MOMENTS[lang][k];ev(S.portalEv).songs.push({m:{[lang]:name,he:name},list:[],note:''});render()},
  saveSongs:()=>{const e=ev(S.portalEv);e.songsFinal=true;log(e,'הלקוח שמר רשימת שירים סופית');render();toast(T[S.plang||e.lang].p.saved)},
  needContact:t=>{const k=t.dataset.k;closeModal();S.evTab='details';render();toast(k==='phone'?'אין מספר טלפון בכרטיס. הוסיפו אותו כאן ונסו שוב':'אין כתובת מייל בכרטיס. הוסיפו אותה כאן ונסו שוב');setTimeout(()=>{const f=document.querySelector(`[data-f="${k}"]`);if(f){f.scrollIntoView({block:'center'});f.focus()}},80)},
+ evf:t=>{const k=t.dataset.k;if(k==='@stats'){S.admin='stats';S.ev=null}else if(k==='@money'){S.admin='money';S.ev=null}else{S.evf=k||'';S.admin='events';S.ev=null}render();window.scrollTo(0,0)},
  stView:t=>{S.sv=t.dataset.v;render()},
  availOk:t=>{const e=ev(t.dataset.id||S.ev);const d=new Date();e.availOk=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;log(e,'זמינות נבדקה: התאריך פנוי');render();toast('סומן: התאריך פנוי. השלב הבא הוא הצעת מחיר')},
  goQuote:t=>{S.ev=t.dataset.id||S.ev;S.evTab='quote';render()},
@@ -2068,8 +2076,8 @@ document.addEventListener('click',e=>{
  const lg=e.target.closest('[data-lang]');if(lg){S.lang=lg.dataset.lang;render();return}
  const pl=e.target.closest('[data-plang]');if(pl){S.plang=pl.dataset.plang;render();return}
  const pt=e.target.closest('[data-ptab]');if(pt){S.ptab=pt.dataset.ptab;render();return}
- const nv=e.target.closest('[data-nav]');if(nv){S.admin=nv.dataset.nav;S.ev=null;render();window.scrollTo(0,0);return}
- const op=e.target.closest('[data-open]');if(op&&!e.target.closest('[data-act]')){S.ev=op.dataset.open;S.evTab='path';S.view='admin';if(location.hash!=='#admin')location.hash='admin';else render();window.scrollTo(0,0);return}
+ const nv=e.target.closest('[data-nav]');if(nv){S.admin=nv.dataset.nav;S.ev=null;S.evf='';render();window.scrollTo(0,0);return}
+ const op=e.target.closest('[data-open]');if(op&&!e.target.closest('[data-act]')){S.ev=op.dataset.open;S.evTab=op.dataset.tab||'path';S.view='admin';if(location.hash!=='#admin')location.hash='admin';else render();window.scrollTo(0,0);return}
  const et=e.target.closest('[data-evtab]');if(et){S.evTab=et.dataset.evtab;render();return}
  const th=e.target.closest('[data-thread]');if(th){S.thread=th.dataset.thread;render();return}
  const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){e.preventDefault();ACT[a.dataset.act](a);return}
