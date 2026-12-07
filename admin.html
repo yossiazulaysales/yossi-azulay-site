@@ -786,7 +786,7 @@ const money=(n,cur='ILS',lang='he')=>new Intl.NumberFormat(LOC[lang]||'he-IL',{s
 const dfmt=(iso,lang='he',o={day:'numeric',month:'long',year:'numeric'})=>iso?new Intl.DateTimeFormat(LOC[lang],o).format(new Date(iso+'T12:00')):'—';
 const dshort=iso=>iso?new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'short',year:'2-digit'}).format(new Date(iso+'T12:00')):'—';
 const days=iso=>Math.round((new Date(iso+'T12:00')-TODAY)/864e5);
-const ev=id=>EVENTS.find(e=>e.id===id);
+const ev=id=>EVENTS.find(e=>e.id===id)||(S.draft&&S.draft.id===id?S.draft:undefined);   // S.draft = הצעת מחיר שעוד לא הפכה לכרטיס
 const stage=id=>SMAP[id]||STAGES[0];
 const stChip=id=>{const s=stage(id);return `<span class="st" style="background:${s[2]}">${s[1]}</span>`};
 const ctChip=c=>`<span class="st" style="background:${CTYPE[c][1]}">${CTYPE[c][0]}</span>`;
@@ -809,7 +809,7 @@ function totals(qt,lang='he'){
  if(qt.sound==='paid'&&qt.soundPrice>0)lines.push({n:L(SOUND,lang),a:qt.soundPrice});
  if(qt.discount>0)lines.push({n:({he:'הנחה',en:'Discount',fr:'Remise',es:'Descuento'})[lang],a:-qt.discount});
  const sub=lines.reduce((s,l)=>s+l.a,0);
- const vat=(!qt.feeMode&&!qt.abroad&&qt.cur==='ILS')?Math.round(sub*0.18):0;
+ const vat=(!qt.feeMode&&!qt.abroad&&!qt.eilat&&qt.cur==='ILS')?Math.round(sub*0.18):0;
  const total=sub+vat;
  const dep=Math.round(total*qt.depositPct/100);
  return {lines,sub,vat,total,dep,bal:total-dep,flights:qt.abroad&&qt.exp.flights?qt.flights:0};
@@ -1122,7 +1122,7 @@ function contractClauses(e,lang){
  const tt=totals(e.quote,lang),c=e.quote.cur,qt=e.quote;
  const date=dfmt(e.date,lang==='he'?'he':'en'),place=[e.venue,e.city,e.country].filter(Boolean).join(', ');
  if(lang==='he'){
-  const fee=qt.cur==='ILS'&&!qt.abroad?`סך של ${money(tt.sub,c)} בצירוף מע״מ כדין (סה״כ ${money(tt.total,c)}), כשכר קבלן עצמאי המספק שירותי בידור`:`סך של ${money(tt.total,c)}. המחיר אינו כולל הוצאות (טיסות, מלונות וכו׳)`;
+  const fee=qt.eilat?`סך של ${money(tt.total,c)}, ללא מע״מ (אילת). ההגברה, הטיסות והמלון על חשבון המזמין`:qt.cur==='ILS'&&!qt.abroad?`סך של ${money(tt.sub,c)} בצירוף מע״מ כדין (סה״כ ${money(tt.total,c)}), כשכר קבלן עצמאי המספק שירותי בידור`:`סך של ${money(tt.total,c)}. המחיר אינו כולל הוצאות (טיסות, מלונות וכו׳)`;
   const C=[`מהות ההופעה: ${L(ETYPES[e.etype],'he')}. מקום ההופעה: ${place||'________'}. תאריך: ${date}. שעות: ${e.hours||'________'}. צוות: ${staffLine(e,'he')}. התמורה: ${fee}.`,
   `תנאי תשלום: חתימת ההסכם ופירעון המקדמה הם תנאי לתוקפו. המזמין ישלם מקדמה בשיעור ${qt.depositPct}% (${money(tt.dep,c)}) במועד החתימה, ואת יתרת התמורה, כתנאי לקיום ההופעה, עד 5 ימים לפני האירוע.`,
   `המזמין יספק לאמן תנאים נאותים, לרבות נקודות חשמל תקינות, ויעמיד אותם לרשותו עד 3 שעות לפני מועד האירוע.`,
@@ -1139,7 +1139,7 @@ function contractClauses(e,lang){
   if(qt.abroad)C.splice(2,0,`הוצאות על חשבון המזמין: ${EXP.filter(x=>qt.exp[x.id]).map(x=>x.he).join('; ')}.`);
   return C;
  }
- const fee=qt.cur==='ILS'&&!qt.abroad?`${money(tt.sub,c,'en')} plus VAT as required by law (total ${money(tt.total,c,'en')})`:`a total fee of ${money(tt.total,c,'en')}. The price does not include expenses (flights, hotels, etc.)`;
+ const fee=qt.eilat?`${money(tt.total,c,'en')}, VAT-exempt (Eilat). Sound, flights and hotel are at the Client’s expense`:qt.cur==='ILS'&&!qt.abroad?`${money(tt.sub,c,'en')} plus VAT as required by law (total ${money(tt.total,c,'en')})`:`a total fee of ${money(tt.total,c,'en')}. The price does not include expenses (flights, hotels, etc.)`;
  const C=[`Date of the performance: ${date}. Type: ${L(ETYPES[e.etype],'en')}. Location: ${place||'________'}. Times: ${e.hours||'________'}. Staff: ${staffLine(e,'en')}. Fee: the Client will pay the Artist ${fee}.`,
  `Terms of payment: this Agreement comes into force upon receipt of the contract signed by the Client and a ${qt.depositPct}% advance payment (${money(tt.dep,c,'en')}). The balance is due up to 5 days before the event, as a condition for the performance.`,
  `The Client will provide appropriate conditions, including a stage, power points, lighting and amplification per the Artist’s specifications, available at least 3 hours before the event. If these are not provided, the Artist may decline to perform and the full fee remains due.`,
@@ -1360,7 +1360,7 @@ function attention(){
 }
 function aBoard(){
  const side=EVENTS.filter(isSide);
- return `<div class="mhead"><h1>לוח פניות</h1><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
+ return `<div class="mhead"><h1>לוח פניות</h1><button class="btn" type="button" data-act="quoteNew">📄 הצעת מחיר חדשה</button><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  <div class="kanban">${STAGES.map(s=>{const list=EVENTS.filter(e=>e.status===s[0]);return `<div class="col"><h3><span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s[2]};margin-inline-end:6px"></span>${s[1]}</span><span class="muted">${list.length}</span></h3>${list.map(kcard).join('')}</div>`}).join('')}
  <div class="col" style="background:var(--bg);border:1px dashed var(--line)"><h3><span>לא סגרו / תפוס</span><span class="muted">${side.length}</span></h3>${side.map(kcard).join('')}</div></div>
  <p class="muted" style="font-size:14px">מסלול הלקוח מפנייה ועד סגירה סופית. "סגור סופית" אפשרי רק כשכל סעיפי הצ׳קליסט של האירוע מסומנים.</p>`;
@@ -1414,7 +1414,8 @@ function adminView(){
  const badges={inbox:INBOX.filter(t=>t.msgs[t.msgs.length-1].d==='in').length,money:pend,board:EVENTS.filter(e=>e.status==='lead').length,dash:dueTasks().length};
  let main='';
  if(['auto'].includes(S.admin))S.admin='dash';
- if(S.ev)main=evDetail(ev(S.ev));
+ if(S.ev&&S.draft&&S.ev===S.draft.id)main=nqView(S.draft);
+ else if(S.ev)main=evDetail(ev(S.ev));
  else main=({dash:aDash,stats:aStats,inbox:aInbox,board:aBoard,events:aEvents,cal:aCal,money:aMoney,clients:aClients,songs:aSongs,templates:aTemplates,auto:aAuto,settings:aSettings})[S.admin]();
  return `<div class="admin"><aside class="rail"><div class="logo"><img src="logo-full-dark.png" alt="Yossi Azulay" style="width:150px;height:auto;display:block"><small style="margin-top:8px">מערכת ניהול</small></div>
  ${NAV.map(n=>`<button type="button" data-nav="${n[0]}" aria-current="${!S.ev&&S.admin===n[0]}">${n[2]}<span>${n[1]}</span>${badges[n[0]]?`<span class="badge">${badges[n[0]]}</span>`:''}</button>`).join('')}
@@ -1611,7 +1612,7 @@ function aDash(){
  const openQ=EVENTS.filter(e=>stIdx(e)>=0&&stIdx(e)<=4);
  const ilsIn=EVENTS.filter(e=>e.quote.cur==='ILS'&&stIdx(e)>=5&&stIdx(e)<8).reduce((s,e)=>s+totals(e.quote).total,0);
  const pend=a.filter(x=>x.act==='receipt').length;
- return `<div class="mhead"><h1>${(h=>h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<21?'ערב טוב':'לילה טוב')(new Date().getHours())}, יוסי</h1><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
+ return `<div class="mhead"><h1>${(h=>h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<21?'ערב טוב':'לילה טוב')(new Date().getHours())}, יוסי</h1><button class="btn" type="button" data-act="quoteNew">📄 הצעת מחיר חדשה</button><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  ${stDashTop()}
  <div class="grid2"><div class="panel"><h2>דורש טיפול <span class="tag" style="background:var(--accbg);color:var(--acc)">${a.length}</span></h2>
   <div class="alist">${a.length?a.map(x=>`<div class="aitem"><span class="dot" style="background:${x.c}"></span><div class="t">${esc(x.t)}<small>${esc(x.s)}</small></div>${x.act==='receipt'?`<button class="btn sm" type="button" data-act="receiptCopy" data-id="${x.id}" data-k="${x.k}">העתקת פרטים</button><button class="btn sm pri" type="button" data-act="receiptDone" data-id="${x.id}" data-k="${x.k}">הופקה ✓</button>`:x.act==='tpl'?`<button class="btn sm wa" type="button" data-act="tplSend" data-id="${x.id}" data-k="${x.k}">הודעה מוכנה</button><button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`:x.act==='follow'?`<button class="btn sm wa" type="button" data-act="followUp" data-id="${x.id}">מעקב בוואטסאפ</button>`:x.act==='songsLink'?`<button class="btn sm wa" type="button" data-act="songsLink" data-id="${x.id}">שליחת קישור</button>`:`<button class="btn sm" type="button" data-open="${x.id}">פתיחה</button>`}</div>`).join(''):'<div class="empty">אין משימות פתוחות 🎉</div>'}</div></div>
@@ -1630,7 +1631,7 @@ function aInbox(){
 function aEvents(){
  const f=S.filter.toLowerCase();
  const list=EVENTS.filter(e=>!f||[e.client,e.couple,e.city,e.country,e.contractNo,e.phone,e.email,...(e.chats||[]).map(c=>c.text||'')].join(' ').toLowerCase().includes(f)).sort((a,b)=>a.date<b.date?-1:1);
- return `<div class="mhead"><h1>כל האירועים</h1><input class="inp" id="evsearch" placeholder="חיפוש לקוח, עיר, מספר חוזה" value="${esc(S.filter)}" style="min-width:240px"><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
+ return `<div class="mhead"><h1>כל האירועים</h1><input class="inp" id="evsearch" placeholder="חיפוש לקוח, עיר, מספר חוזה" value="${esc(S.filter)}" style="min-width:240px"><button class="btn" type="button" data-act="quoteNew">📄 הצעת מחיר חדשה</button><button class="btn" type="button" data-act="shotLead">📷 פנייה מצילום מסך</button><button class="btn pri" type="button" data-act="newLead">＋ פנייה חדשה</button></div>
  <div class="panel scroll"><table class="t"><thead><tr><th>לקוח</th><th>סטטוס</th><th>סוג לקוח</th><th>סוג אירוע</th><th>תאריך</th><th>מקום</th><th>חוזה</th><th class="n">מחיר כולל</th><th class="n">מקדמה</th><th>קבלה</th><th>צוות</th></tr></thead><tbody>
  ${list.map(e=>{const tt=totals(e.quote);const d=e.pay.deposit;return `<tr class="click" data-open="${e.id}"><td><b>${esc(e.client)}</b><br><small class="muted">${esc(e.couple)}</small></td><td>${stChip(e.status)}</td><td>${ctChip(e.ctype)}</td><td>${esc(L(ETYPES[e.etype],'he'))}</td><td style="white-space:nowrap">${dshort(e.date)}</td><td>${esc(e.city)}, ${esc(e.country)}</td><td>${e.contract==='signed'?'<span class="tag" style="background:var(--okbg);color:var(--ok)">חתום</span>':e.contract==='sent'?'<span class="tag" style="background:var(--warnbg);color:var(--warn)">נשלח</span>':'<span class="muted">—</span>'} <small class="muted">${esc(e.contractNo)}</small></td><td class="n">${money(tt.total,e.quote.cur)}</td><td class="n">${d.received?money(tt.dep,e.quote.cur):'<span class="muted">—</span>'}</td><td>${d.receipt==='pending'?'<span class="tag" style="background:var(--badbg);color:var(--bad)">להפקה</span>':d.receipt?esc(d.receipt):'<span class="muted">ללא</span>'}</td><td style="white-space:nowrap">${e.team==='yossi'?'יוסי אזולאי':'יוסי + נגנים'}</td></tr>`}).join('')}
  </tbody></table></div>`;
@@ -1822,29 +1823,31 @@ const teamLine=e=>{const b=TEAMS[e.team==='yossi+band'?'band':e.team]||TEAMS.yos
 const NATURE={wedding:['כניסה לחופה','חתונה'],aliyah:['עלייה לתורה','בר מצווה'],tefillin:['הנחת תפילין','בר מצווה'],henna:['מופע אוריינטלי','חינה'],other:['','']};
 function docD(e){
  const o=e.doc||(e.doc={});const qt=e.quote;
- const abroad=o.abroad!=null?o.abroad:(e.ctype==='abroad'||!!qt.abroad);
+ const where=o.where||((o.abroad!=null?o.abroad:(e.ctype==='abroad'||!!qt.abroad))?'abroad':(qt.eilat?'eilat':'il'));   // ישראל / אילת / חו״ל
+ const abroad=where==='abroad',eilat=where==='eilat';
  const N=NATURE[e.etype]||NATURE.other;
  const lang=o.lang||((e.lang==='he'&&!abroad)?'he':'en');
- return {lang,abroad,cur:o.cur||(abroad?'EUR':'ILS'),fee:o.fee!=null?o.fee:(qt.feeMode&&qt.basePrice?qt.basePrice:''),
+ return {lang,abroad,eilat,where,cur:o.cur||(abroad?'EUR':'ILS'),fee:o.fee!=null?o.fee:(qt.feeMode&&qt.basePrice?qt.basePrice:''),
   depositPct:o.depositPct||(abroad?50:25),nights:o.nights||2,
   client:o.client!=null?o.client:(e.couple||e.client||''),contact:o.contact!=null?o.contact:(e.couple||e.client||''),
-  company:o.company!=null?o.company:(e.ctype==='producer'?e.client:''),place:o.place!=null?o.place:[e.venue,e.city].filter(Boolean).join(', '),
+  company:o.company!=null?o.company:(e.ctype==='producer'?e.client:''),place:o.place!=null?o.place:([e.venue,e.city].filter(Boolean).join(', ')||(eilat?'אילת':'')),
   title:o.title||'',idno:o.idno||'',street:o.street||'',house:o.house||'',city:o.city!=null?o.city:(e.city||''),country:o.country!=null?o.country:(e.country||''),phone2:o.phone2||'',
   nature:o.nature!=null?o.nature:N[0],etypeHe:o.etypeHe!=null?o.etypeHe:N[1],typeEn:o.typeEn!=null?o.typeEn:((window.YDOC&&YDOC.ET[e.etype]||{en:''}).en),
   venue:o.venue!=null?o.venue:[e.venue,e.city].filter(Boolean).join(', '),startTime:o.startTime||'',showTime:o.showTime||'',endTime:o.endTime||'',
   team:o.team!=null?o.team:(lang==='he'?teamLine(e):'Yossi Azulay + Show manager'),notes:o.notes||''};
 }
-function syncQuote(e){const d=docD(e);Object.assign(e.quote,{feeMode:true,basePrice:+d.fee||0,items:{},sound:'spec',discount:0,cur:d.cur,abroad:d.abroad,depositPct:+d.depositPct||25})}
+function syncQuote(e){const d=docD(e);Object.assign(e.quote,{feeMode:true,basePrice:+d.fee||0,items:{},sound:'spec',discount:0,cur:d.cur,abroad:d.abroad,eilat:d.eilat,nights:+d.nights||2,depositPct:+d.depositPct||25})}
 function docPanel(e,kind){
  const d=docD(e);const isQ=kind==='quote';const no=isQ?e.quoteNo:e.contractNo;
  const fld=(k,label,opt={})=>`<label${opt.wide?' class="wide"':''}>${label}<input class="inp" data-d="${k}" value="${esc(d[k]??'')}"${opt.type?` type="${opt.type}"`:''}${opt.ltr?' style="direction:ltr;text-align:end"':''}></label>`;
  const common=`<div class="fields">
   <label>שפת המסמך<select data-d="lang"><option value="he" ${d.lang==='he'?'selected':''}>עברית</option><option value="en" ${d.lang==='en'?'selected':''}>English</option></select></label>
-  <label>סכום ${d.cur==='ILS'?'(כולל מע״מ)':''}<input class="inp" type="number" data-d="fee" value="${esc(d.fee)}"></label>
+  <label>מיקום האירוע<select data-d="where">${[['il','בארץ'],['eilat','אילת (ללא מע״מ)'],['abroad','חו״ל']].map(([v,l])=>`<option value="${v}" ${d.where===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>סכום ${d.cur==='ILS'?(d.eilat?'(ללא מע״מ, אילת)':'(כולל מע״מ)'):''}<input class="inp" type="number" data-d="fee" value="${esc(d.fee)}"></label>
   <label>מטבע<select data-d="cur">${[['ILS','₪ שקל'],['EUR','€ יורו'],['USD','$ דולר']].map(([v,l])=>`<option value="${v}" ${d.cur===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>מקדמה %<input class="inp" type="number" data-d="depositPct" value="${esc(d.depositPct)}"></label>
-  <label class="row" style="gap:8px;align-self:end"><input type="checkbox" data-d="abroad" ${d.abroad?'checked':''}> אירוע בחו״ל</label>
-  ${d.abroad?fld('nights','לילות מלון',{type:'number'}):''}</div>`;
+  ${d.abroad||d.eilat?fld('nights','לילות מלון',{type:'number'}):''}</div>
+  ${d.eilat?'<p class="muted" style="font-size:14px;margin:6px 0 0">אילת: ההצעה תציין שהמחיר ללא מע״מ, ושההגברה, הטיסות והמלון על חשבון המזמין.</p>':''}`;
  const qf=`<div class="fields">${fld('client','עבור (שמות הזוג / הלקוח)')}${fld('company','חברת הפקה (אם יש)')}${fld('contact','פנייה אישית ("שלום ...")')}${fld('place','מקום, כפי שיופיע במסמך')}${fld('title','כותרת (ריק = לפי סוג האירוע)',{wide:true})}</div>`;
  const of=`<div class="fields">${fld('client','המזמין')}${fld('idno',d.lang==='he'?'ת.ז / ח.פ':'מספר דרכון')}
   ${d.lang==='he'?fld('street','רחוב')+fld('house','מס׳')+fld('city','יישוב')+fld('phone2','טלפון נוסף'):fld('street','כתובת')+fld('country','מדינה')}
@@ -1854,11 +1857,12 @@ function docPanel(e,kind){
   ${fld('team','צוות',{wide:true})}${fld('notes','הערות',{wide:true})}</div>`;
  const sent=isQ?(e.quoteSentOn||e.quoteSentDays!=null):e.contract==='sent'||e.contract==='signed';
  return `<div class="panel"><div class="row"><h2>${isQ?'הצעת מחיר':'טופס הזמנה'} ${no?'· '+esc(no):''}</h2>${no?`<span class="tag" style="background:var(--soft)">${sent?'נשלח':'הופק'}</span>`:'<span class="muted" style="font-size:14px">המספר יינתן בהפקה הראשונה</span>'}</div>
-  <p class="muted" style="font-size:14px;margin:4px 0 14px">התאריך, הטלפון והמייל נלקחים מלשונית "פרטים". כל שדה כאן נשמר באירוע.</p>
+  <p class="muted" style="font-size:14px;margin:4px 0 14px">${e.draft?'התאריך, הטלפון והמייל נלקחים מהפרטים למעלה.':'התאריך, הטלפון והמייל נלקחים מלשונית "פרטים". כל שדה כאן נשמר באירוע.'}</p>
   ${common}<div class="hr"></div>${isQ?qf:of}
   <div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">
-   <button class="btn pri" type="button" data-act="docOpen" data-k="${kind}">${no?'פתיחת המסמך (PDF)':'הפקת '+(isQ?'הצעת מחיר':'טופס הזמנה')+' (PDF)'}</button>
-   ${no?`<button class="btn wa" type="button" data-act="docSend" data-k="${kind}">שליחה ללקוח</button>`:''}</div>
+   ${!no?`<button class="btn" type="button" data-act="docPreview" data-k="${kind}">תצוגה מקדימה (טיוטה)</button>`:''}
+   ${e.draft?`<button class="btn pri" type="button" data-act="nqIssue">הפקת הצעת מחיר ופתיחת כרטיס לקוח</button>`:`<button class="btn pri" type="button" data-act="docOpen" data-k="${kind}">${no?'פתיחת המסמך (PDF)':'הפקת '+(isQ?'הצעת מחיר':'טופס הזמנה')+' (PDF)'}</button>
+   ${no?`<button class="btn wa" type="button" data-act="docSend" data-k="${kind}">שליחה ללקוח</button>`:''}`}</div>
   <p class="muted" style="font-size:13.5px;margin-bottom:0">המסמך נפתח בחלון חדש. שם לוחצים "שמירה כ-PDF", ואת הקובץ מצרפים להודעה.</p></div>`;
 }
 function docHtml(e,kind){
@@ -1879,6 +1883,25 @@ function docOpen(e,kind){
  const w=window.open('','_blank');if(!w){toast('הדפדפן חסם את החלון. אשרו חלונות קופצים לאתר');render();return}
  w.document.open();w.document.write(docHtml(e,kind).replace('</body>',bar+'</body>'));w.document.close();
  render();
+}
+/* תצוגה מקדימה: המסמך כפי שהלקוח יראה אותו, מסומן "טיוטה", בלי לתת מספר */
+function docPreview(e,kind){
+ if(!window.YDOC){toast('קובץ התבניות לא נטען. רעננו את הדף');return}
+ if(!docD(e).fee){toast('חסר סכום');return}
+ syncQuote(e);
+ const wm='<div style="position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8"><span style="font:700 130px Heebo,Arial,sans-serif;color:rgba(170,40,40,.13);transform:rotate(-24deg)">טיוטה</span></div><div style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9;background:#2b211c;color:#f5f0e8;border-radius:999px;padding:9px 20px;font:15px Heebo,Arial,sans-serif">תצוגה מקדימה · עדיין בלי מספר · אפשר לסגור את החלון ולתקן</div>';
+ const w=window.open('','_blank');if(!w){toast('הדפדפן חסם את החלון. אשרו חלונות קופצים לאתר');return}
+ w.document.open();w.document.write(docHtml(e,kind).replace('</body>',wm+'</body>'));w.document.close();
+}
+/* הצעת מחיר חדשה בלי כרטיס: הכרטיס נוצר רק בהפקה */
+function nqView(e){
+ const f=(k,l,o={})=>`<label>${l}<input class="inp" data-f="${k}" value="${esc(e[k]||'')}"${o.type?` type="${o.type}"`:''}${o.ltr?' style="direction:ltr;text-align:end"':''}></label>`;
+ return `<div class="mhead"><button class="btn sm" type="button" data-act="nqCancel">→ ביטול</button><h1>הצעת מחיר חדשה</h1><span class="muted">כרטיס הלקוח ייפתח אוטומטית כשתפיקו את ההצעה</span></div>
+ <div class="panel"><h2>פרטי הלקוח והאירוע</h2><div class="fields">${f('client','שם הלקוח')}${f('phone','טלפון',{ltr:1})}${f('email','מייל',{ltr:1})}
+  <label>סוג אירוע<select data-f="etype">${Object.keys(ETYPES).map(k=>`<option value="${k}" ${k===e.etype?'selected':''}>${esc(L(ETYPES[k],'he'))}</option>`).join('')}</select></label>
+  ${f('date','תאריך האירוע',{type:'date'})}${f('venue','אולם / מקום')}${f('city','עיר')}
+  <label>מקור הפנייה<select data-f="source">${Object.entries(SRC).map(([k,v])=>`<option value="${k}" ${k===e.source?'selected':''}>${v}</option>`).join('')}</select></label></div></div>
+ ${docPanel(e,'quote')}`;
 }
 function docSend(e,kind){
  const d=docD(e);const isQ=kind==='quote';const he=d.lang==='he';const nm=d.contact||e.client;const dt=dshortRaw(e.date).replace(/\./g,'/');
@@ -1932,6 +1955,15 @@ const ACT={
  saveSongs:()=>{const e=ev(S.portalEv);e.songsFinal=true;log(e,'הלקוח שמר רשימת שירים סופית');render();toast(T[S.plang||e.lang].p.saved)},
  needContact:t=>{const k=t.dataset.k;closeModal();S.evTab='details';render();toast(k==='phone'?'אין מספר טלפון בכרטיס. הוסיפו אותו כאן ונסו שוב':'אין כתובת מייל בכרטיס. הוסיפו אותה כאן ונסו שוב');setTimeout(()=>{const f=document.querySelector(`[data-f="${k}"]`);if(f){f.scrollIntoView({block:'center'});f.focus()}},80)},
  stView:t=>{S.sv=t.dataset.v;render()},
+ quoteNew:()=>{const id='E'+Date.now().toString(36)+Math.floor(Math.random()*36**3).toString(36);
+  S.draft=Object.assign(newEventRaw(),{id,draft:true,clientNo:'',client:'',date:'',country:'ישראל',source:'phone',quote:q('chuppah',{basePrice:0,feeMode:true}),log:[]});S.ev=id;S.evTab='quote';render()},
+ nqCancel:()=>{S.draft=null;S.ev=null;render()},
+ docPreview:t=>docPreview(ev(S.ev),t.dataset.k),
+ nqIssue:()=>{const e=S.draft;if(!e)return;const d=docD(e);
+  if(!String(e.client||'').trim()){toast('חסר שם לקוח');return}if(!d.fee){toast('חסר סכום');return}
+  delete e.draft;e.clientNo='C-'+(1001+EVENTS.length);e.lang=d.lang;if(d.abroad){e.ctype='abroad';if(e.country==='ישראל')e.country=''}
+  if(d.eilat&&!e.city)e.city='אילת';EVENTS.push(e);S.draft=null;log(e,'הכרטיס נפתח מתוך הצעת מחיר');
+  docOpen(e,'quote');S.ev=e.id;S.evTab='quote';render();toast('הצעת המחיר הופקה ונפתח כרטיס לקוח')},
  shotLead:()=>{window.__shots=[];openModal(`<h2 style="font-size:24px;margin-bottom:12px">פנייה מצילום מסך</h2>
   <label class="drop" id="shotDrop" style="display:block;cursor:pointer"><input type="file" id="shotFiles" accept="image/*" multiple style="display:none"><b>גררו לכאן צילומי מסך, הדביקו (Ctrl+V) או לחצו לבחירה</b><br>אפשר כמה צילומים של אותה שיחה</label>
   <div id="shotList" class="muted" style="margin:10px 0;font-size:14px"></div>
@@ -2054,7 +2086,7 @@ document.addEventListener('change',e=>{
  if(t.dataset.pf!==undefined){S.payFilter=t.value;render();return}
  if(t.id==='upl'){toast(`נבחרו ${t.files.length} קבצים. בגרסה האמיתית הם יועלו לספרייה`);return}
  if(!S.ev)return;const ev_=ev(S.ev);
- if(t.dataset.d&&(t.tagName==='SELECT'||t.type==='checkbox')){const o=ev_.doc||(ev_.doc={});const k=t.dataset.d;o[k]=t.type==='checkbox'?t.checked:t.value;if(k==='abroad'){delete o.cur;delete o.depositPct;delete o.lang}if(k==='lang')delete o.team;syncQuote(ev_);render();return}
+ if(t.dataset.d&&(t.tagName==='SELECT'||t.type==='checkbox')){const o=ev_.doc||(ev_.doc={});const k=t.dataset.d;o[k]=t.type==='checkbox'?t.checked:t.value;if(k==='abroad'||k==='where'){delete o.cur;delete o.depositPct;delete o.lang;delete o.abroad}if(k==='lang')delete o.team;syncQuote(ev_);render();return}
  if(t.dataset.f&&t.tagName==='SELECT'){const k=t.dataset.f;ev_[k]=k==='hotelApproved'?t.value==='1':t.value;if(k==='status'){log(ev_,'סטטוס שונה ל"'+stage(t.value)[1]+'"');toast('הסטטוס עודכן')}render();return}
  if(t.dataset.q==='base'){ev_.quote.base=t.value;ev_.quote.basePrice=BASES.find(b=>b.id===t.value).price;render();return}
  if(t.dataset.q==='cur'){ev_.quote.cur=t.value;render();return}
