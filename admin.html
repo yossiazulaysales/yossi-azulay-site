@@ -1716,9 +1716,26 @@ function chatTab(e){
   :`<p class="muted" style="margin:0">עדיין אין צילומי שיחה. כל צילום נשמר כאן ובתיקיית הלקוח בדרייב, והטקסט שבו נקרא אוטומטית ונכנס לחיפוש.</p>`}</div>`;
 }
 const shotThumb=f=>new Promise(ok=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const w=260,h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=Math.min(h,560);c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};im.onerror=()=>ok('');im.src=u});
-function shotParse(e,text){const got=[];if(!text)return got;
- if(!e.phone){const m=text.match(/(?:\+972[\s-]?|0)5\d[\s-]?\d{3}[\s-]?\d{4}|\+\d{1,3}[\s-]?\d{2,4}[\s-]?\d{3}[\s-]?\d{3,4}/);if(m){e.phone=m[0].replace(/[\s-]/g,'');got.push('טלפון')}}
- if(!e.email){const m=text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(m){e.email=m[0];got.push('מייל')}}
+/* פענוח פנייה מהטקסט שבצילום: טלפון, מייל, שם, סוג אירוע, תאריך ומקום. ממלא רק שדות ריקים */
+const SHOT_MON={'ינואר':1,'פברואר':2,'מרץ':3,'מרס':3,'אפריל':4,'מאי':5,'יוני':6,'יולי':7,'אוגוסט':8,'ספטמבר':9,'אוקטובר':10,'נובמבר':11,'דצמבר':12,'january':1,'february':2,'march':3,'april':4,'may':5,'june':6,'july':7,'august':8,'september':9,'october':10,'november':11,'december':12,'janvier':1,'février':2,'mars':3,'avril':4,'mai':5,'juin':6,'juillet':7,'août':8,'septembre':9,'octobre':10,'novembre':11,'décembre':12};
+const SHOT_PLACES=[['אילת','אילת','ישראל'],['ירושלים','ירושלים','ישראל'],['תל אביב','תל אביב','ישראל'],['חיפה','חיפה','ישראל'],['נתניה','נתניה','ישראל'],['הרצליה','הרצליה','ישראל'],['קיסריה','קיסריה','ישראל'],['אשדוד','אשדוד','ישראל'],['באר שבע','באר שבע','ישראל'],['ראשון לציון','ראשון לציון','ישראל'],['מרקש','מרקש','מרוקו'],['קזבלנקה','קזבלנקה','מרוקו'],['מרוקו','','מרוקו'],['פריז','פריז','צרפת'],['paris','פריז','צרפת'],['צרפת','','צרפת'],['ניו יורק','ניו יורק','ארה״ב'],['new york','ניו יורק','ארה״ב'],['מיאמי','מיאמי','ארה״ב'],['לונדון','לונדון','אנגליה'],['london','לונדון','אנגליה'],['יוון','','יוון'],['קפריסין','','קפריסין'],['איטליה','','איטליה'],['ספרד','','ספרד'],['פנמה','','פנמה'],['מקסיקו','','מקסיקו']];
+function shotParse(e,text){const got=[];if(!text)return got;const T=text.replace(/‏|‎/g,''),low=T.toLowerCase();
+ if(!e.phone){const m=T.match(/(?:\+972[\s-]?|0)5\d[\s-]?\d{3}[\s-]?\d{4}|\+\d{1,3}[\s-]?\d{2,4}[\s-]?\d{3}[\s-]?\d{3,4}/);if(m){e.phone=m[0].replace(/[\s-]/g,'').replace(/^\+9725/,'05');got.push('טלפון')}}
+ if(!e.email){const m=T.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(m){e.email=m[0];got.push('מייל')}}
+ // שם: בוואטסאפ איש קשר לא שמור מופיע כ-~שם
+ if(/^פנייה חדשה/.test(e.client||'')){const m=T.match(/~[ \t]*([^\n~|·•-]{2,40})/);if(m){const n=m[1].trim();if(n&&!/^[\d+\s-]+$/.test(n)){e.client=n;got.push('שם')}}}
+ // סוג אירוע
+ const et=/תפילין|tefillin/i.test(T)?'tefillin':/בר[\s-]?מצו|bar\s?mitzva|עלייה לתורה/i.test(T)?'aliyah':/חינה|henna|henné/i.test(T)?'henna':/חתונה|חופה|wedding|mariage|houppa|boda/i.test(T)?'wedding':'';
+ if(et&&(!e._etSet)){e.etype=et;e._etSet=1;got.push('סוג אירוע')}
+ // תאריך האירוע: רק תאריך שכתוב במילים (14 בספטמבר / 14 september 2027), לא תאריכי הצ׳אט
+ if(!e.date){const re=/(\d{1,2})\s*(?:ב|ל|de\s|of\s)?[-\s]?(ינואר|פברואר|מרץ|מרס|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר|january|february|march|april|may|june|july|august|september|october|november|december|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?:\s*,?\s*(20\d\d))?/gi;
+  let m,now=new Date(),best=null;while((m=re.exec(T))){const d=+m[1],mo=SHOT_MON[m[2].toLowerCase()];if(!mo||d<1||d>31)continue;let y=m[3]?+m[3]:now.getFullYear();let dt=new Date(y,mo-1,d,12);if(!m[3]&&dt<now)dt=new Date(y+1,mo-1,d,12);if(dt-now<14*864e5)continue;best=best||dt}
+  if(best){e.date=`${best.getFullYear()}-${String(best.getMonth()+1).padStart(2,'0')}-${String(best.getDate()).padStart(2,'0')}`;got.push('תאריך (לבדוק)')}}
+ // ההודעה של הלקוח: השורות הארוכות (משפטים), בלי שורות הממשק של האפליקציה
+ if(!e.notes){const UI=/מספר טלפון מ|לא איש קשר|חשבון עסקי|חסימה|הוספה|כלי בטיחות|מוצפנות|קבוצות משותפות|Instagram|Message|WhatsApp/i;
+  const msg=T.split('\n').map(x=>x.trim()).filter(x=>x.length>=12&&!UI.test(x)&&!/^~/.test(x)&&!/^[\d:+\s-]+$/.test(x)).join(' ').slice(0,400);if(msg){e.notes='מהשיחה: '+msg;got.push('הודעת הלקוח')}}
+ // מקום
+ if(!e.city||e.country==='ישראל'){for(const [k,c,co] of SHOT_PLACES){if(low.includes(k)){if(c&&!e.city)e.city=c;if(co&&(!e.country||e.country==='ישראל'))e.country=co;if(co&&co!=='ישראל'){e.ctype=e.ctype==='producer'?'producer':'abroad';(e.doc||(e.doc={})).where='abroad'}else if(c==='אילת')(e.doc||(e.doc={})).where='eilat';got.push('מקום');break}}}
  return got}
 async function shotAdd(e,files,src){
  e.chats=e.chats||[];let got=[];
