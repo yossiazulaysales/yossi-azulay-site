@@ -1468,7 +1468,7 @@ function stBreak(list, keyFn) {
       m.set(k, r);
     }
   }
-  return [...m.values()].map(r => Object.assign(r, {rate: stPct(r.won, r.won + r.lost), avg: r.won ? Math.round(r.rev / r.won) : 0, days: stAvg(r.close)}))
+  return [...m.values()].map(r => Object.assign(r, {rate: stPct(r.won, r.n), avg: r.won ? Math.round(r.rev / r.won) : 0, days: stAvg(r.close)}))
     .sort((a, b) => b.n - a.n || b.rev - a.rev);
 }
 const ST_COL = ['#8a5c2e', '#c9a227', '#3a2a1f', '#d6455d', '#3f7fbf', '#2a9d8f', '#8b4fc2', '#e07b39', '#a69c92'];
@@ -1480,7 +1480,7 @@ function stPie(title, sub, rows, label) {
   let acc = 0; const seg = r.map((x, i) => { const a = acc / tot * 100, b = (acc += x.n) / tot * 100; return `${ST_COL[i % ST_COL.length]} ${a}% ${b}%`; }).join(',');
   return `<div class="panel stp stpie"><h2>${title}</h2>${sub ? `<p class="muted stsub">${sub}</p>` : ''}
    ${tot ? `<div class="stpw"><div class="stdonut" style="background:conic-gradient(${seg})"><span><b>${tot}</b><small>פניות</small></span></div>
-   <ul class="stleg">${r.map((x, i) => { const rate = stPct(x.won, x.won + x.lost); return `<li><i style="background:${ST_COL[i % ST_COL.length]}"></i><span>${lab(x.k)}</span><b>${stPct(x.n, tot)}%</b><small>${x.n} · נסגרו ${x.won}${rate != null ? ' (' + rate + '%)' : ''}</small></li>`; }).join('')}</ul></div>` : '<p class="muted">אין עדיין נתונים</p>'}</div>`;
+   <ul class="stleg">${r.map((x, i) => { const rate = stPct(x.won, x.n); return `<li><i style="background:${ST_COL[i % ST_COL.length]}"></i><span>${lab(x.k)}</span><b>${stPct(x.n, tot)}%</b><small>${x.n} · נסגרו ${x.won}${rate != null ? ' (' + rate + '%)' : ''}</small></li>`; }).join('')}</ul></div>` : '<p class="muted">אין עדיין נתונים</p>'}</div>`;
 }
 function stTable(title, sub, rows, label, opt = {}) {
   if (S.sv === 'pie') return stPie(title, sub, rows, label);
@@ -1533,7 +1533,7 @@ function stDashTop() {
   return `<div class="kpis">
   <div class="kpi click" data-act="evf" data-k="inqY" title="לרשימה"><span>פניות שנכנסו השנה</span><b>${yr.length}</b><small>החודש: ${mon.length}${lyN ? ` · שנה שעברה: ${lyN}` : ''}</small></div>
   <div class="kpi click" data-act="evf" data-k="wonY" title="לרשימה"><span>נסגרו השנה</span><b>${wonY.length}</b><small>החודש: ${wonM.length}</small></div>
-  <div class="kpi click" data-act="evf" data-k="@stats" title="לרשימה"><span>אחוז סגירה השנה</span><b>${dec.length ? stPct(yr.filter(stWon).length, dec.length) + '%' : '—'}</b><small>מתוך ${dec.length} פניות שהוכרעו</small></div>
+  <div class="kpi click" data-act="evf" data-k="@stats" title="לרשימה"><span>אחוז סגירה השנה</span><b>${yr.length ? stPct(yr.filter(stWon).length, yr.length) + '%' : '—'}</b><small>${yr.filter(stWon).length} נסגרו מתוך ${yr.length} פניות</small></div>
   <div class="kpi click" data-act="evf" data-k="@money" title="לרשימה"><span>הכנסות שנסגרו השנה</span><b>${stMoney(wonY.reduce((s, e) => s + stDeal(e), 0))}</b><small>עסקה ממוצעת: ${stMoney(stAvg(wonY.map(stDeal)))}</small></div>
  </div>
  <div class="kpis">
@@ -1573,7 +1573,7 @@ function aStats() {
   return `<div class="mhead"><h1>פילוחים וניהול עסקי</h1><div class="radios stview"><button type="button" class="btn sm${S.sv !== 'pie' ? ' pri' : ''}" data-act="stView" data-v="table">טבלאות</button><button type="button" class="btn sm${S.sv === 'pie' ? ' pri' : ''}" data-act="stView" data-v="pie">תרשימי עוגה</button></div><label class="row" style="gap:8px"><span class="muted">שנת פנייה</span><select class="inp" id="stYear" style="width:auto">${ys.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}<option value="all" ${y === 'all' ? 'selected' : ''}>כל השנים</option></select></label></div>
   <div class="kpis">
    <div class="kpi"><span>פניות</span><b>${list.length}${cmp(list.length, prev.length)}</b><small>${prev.length ? 'שנה קודמת: ' + prev.length : '&nbsp;'}</small></div>
-   <div class="kpi"><span>נסגרו · אחוז סגירה</span><b>${won.length} · ${dec ? stPct(won.length, dec) + '%' : '—'}</b><small>${lost.length} אבדו · ${list.filter(stOpen).length} עדיין פתוחות</small></div>
+   <div class="kpi"><span>נסגרו · אחוז סגירה</span><b>${won.length} · ${list.length ? stPct(won.length, list.length) + '%' : '—'}</b><small>${lost.length} אבדו · ${list.filter(stOpen).length} עדיין פתוחות</small></div>
    <div class="kpi"><span>הכנסות שנסגרו</span><b>${stMoney(rev)}</b><small>עסקה ממוצעת ${stMoney(won.length ? rev / won.length : 0)}</small></div>
    <div class="kpi"><span>מהירות</span><b>${qD.length ? stAvg(qD) + ' ימים' : '—'}</b><small>עד הצעת מחיר · ${closeD.length ? stAvg(closeD) + ' ימים עד סגירה' : 'סגירה: אין נתון'} · ${leadD.length ? 'פונים ' + Math.round(stAvg(leadD) / 30) + ' חודשים מראש' : ''}</small></div>
   </div>
@@ -1608,7 +1608,7 @@ function aStats() {
    ${stTable('למה לא נסגר', 'הפניות שאבדו, לפי סיבה', stBreak(list.filter(stLost), e => (SIDE.find(s => s[0] === e.status) || [, e.status])[1]))}
    ${stTable('איפה נופלות הפניות שאבדו', 'השלב האחרון שהפנייה הגיעה אליו לפני שאבדה', stBreak(list.filter(stLost), e => (STAGES[Math.max(0, stMaxStage(e))] || [, '—'])[1]))}
   </div>
-  <p class="muted stsub" style="margin-top:14px">הסברים: "% סגירה" מחושב מתוך הפניות שכבר הוכרעו (נסגרו או אבדו), בלי הפתוחות. הכנסות בחו״ל מומרות לשקלים לפי שער מקורב (יורו 4, דולר 3.7). זמני סגירה ומשפך נמדדים במדויק מהיום והלאה, כי המערכת מתחילה עכשיו לרשום את התאריך של כל מעבר שלב.</p>`;
+  <p class="muted stsub" style="margin-top:14px">הסברים: "% סגירה" = כמה נסגרו מתוך כל הפניות (כולל הפתוחות שעוד בטיפול). הכנסות בחו״ל מומרות לשקלים לפי שער מקורב (יורו 4, דולר 3.7). זמני סגירה ומשפך נמדדים במדויק מהיום והלאה, כי המערכת מתחילה עכשיו לרשום את התאריך של כל מעבר שלב.</p>`;
 }
 
 function aDash(){
