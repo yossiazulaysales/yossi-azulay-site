@@ -502,6 +502,7 @@ table.t tr.click:hover td{background:var(--soft)}
 .song small{color:var(--muted);display:block;font-size:12.5px}
 .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--acc);width:0}
+.nextstep{background:var(--okbg);color:var(--ok);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
 .stbar{position:relative;height:8px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}.stbar i{position:absolute;inset-block:0;inset-inline-start:0;background:#e3cf9f;border-radius:6px}.stbar i.w{background:var(--acc)}
 .stgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.stp h2{margin-bottom:2px}.stsub{font-size:13.5px;margin:0 0 8px}
@@ -1861,11 +1862,12 @@ function docPanel(e,kind){
  const sent=isQ?(e.quoteSentOn||e.quoteSentDays!=null):e.contract==='sent'||e.contract==='signed';
  return `<div class="panel"><div class="row"><h2>${isQ?'הצעת מחיר':'טופס הזמנה'} ${no?'· '+esc(no):''}</h2>${no?`<span class="tag" style="background:var(--soft)">${sent?'נשלח':'הופק'}</span>`:'<span class="muted" style="font-size:14px">המספר יינתן בהפקה הראשונה</span>'}</div>
   <p class="muted" style="font-size:14px;margin:4px 0 14px">${e.draft?'התאריך, הטלפון והמייל נלקחים מהפרטים למעלה.':'התאריך, הטלפון והמייל נלקחים מלשונית "פרטים". כל שדה כאן נשמר באירוע.'}</p>
+  ${no&&!sent?`<div class="nextstep">✓ ${isQ?'הצעת המחיר הופקה':'טופס ההזמנה הופק'}. השלב הבא: <b>לשלוח ${isQ?'אותה':'אותו'} ללקוח</b> בכפתור "שליחה ללקוח" למטה.</div>`:''}
   ${common}<div class="hr"></div>${isQ?qf:of}
   <div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">
    ${!no?`<button class="btn" type="button" data-act="docPreview" data-k="${kind}">תצוגה מקדימה (טיוטה)</button>`:''}
    ${e.draft?`<button class="btn pri" type="button" data-act="nqIssue">הפקת הצעת מחיר ופתיחת כרטיס לקוח</button>`:`<button class="btn pri" type="button" data-act="docOpen" data-k="${kind}">${no?'פתיחת המסמך (PDF)':'הפקת '+(isQ?'הצעת מחיר':'טופס הזמנה')+' (PDF)'}</button>
-   ${no?`<button class="btn wa" type="button" data-act="docSend" data-k="${kind}">שליחה ללקוח</button>`:''}`}</div>
+   ${no?`<button class="btn ${sent?'':'pri '}wa" type="button" data-act="docSend" data-k="${kind}">שליחה ללקוח</button>`:''}`}</div>
   <p class="muted" style="font-size:13.5px;margin-bottom:0">המסמך נפתח בחלון חדש. שם לוחצים "שמירה כ-PDF", ואת הקובץ מצרפים להודעה.</p></div>`;
 }
 function docHtml(e,kind){
@@ -1916,9 +1918,12 @@ function docSend(e,kind){
  const gm=gmLink(e.email,su,txt);
  openModal(`<h2 style="font-size:24px;margin-bottom:10px">${isQ?'שליחת הצעת מחיר':'שליחת טופס הזמנה'}</h2><div class="bub out" style="max-width:100%;white-space:pre-wrap">${esc(txt)}</div>
   <p class="muted" style="font-size:14px">שמרו קודם את ה-PDF, ואז צרפו אותו להודעה.</p>
-  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${e.phone?`<a class="btn wa" target="_blank" rel="noopener" href="${waLink(e.phone,txt)}">וואטסאפ</a>`:`<button class="btn wa" type="button" data-act="needContact" data-k="phone">וואטסאפ</button>`}${e.email?`<a class="btn" target="_blank" rel="noopener" href="${gm}">ג׳ימייל</a>`:`<button class="btn" type="button" data-act="needContact" data-k="email">ג׳ימייל</button>`}
+  <p class="muted" style="font-size:14px;margin-top:-4px">לחיצה על וואטסאפ או ג׳ימייל מסמנת את ${isQ?'ההצעה':'הטופס'} כנשלח והכרטיס מתקדם לשלב הבא.</p>
+  <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${e.phone?`<a class="btn wa" target="_blank" rel="noopener" data-mark="${kind}" href="${waLink(e.phone,txt)}">וואטסאפ</a>`:`<button class="btn wa" type="button" data-act="needContact" data-k="phone">וואטסאפ</button>`}${e.email?`<a class="btn" target="_blank" rel="noopener" data-mark="${kind}" href="${gm}">ג׳ימייל</a>`:`<button class="btn" type="button" data-act="needContact" data-k="email">ג׳ימייל</button>`}
   <button class="btn pri" type="button" data-act="docMark" data-k="${kind}">סימון כנשלח</button><button class="btn" type="button" data-act="closeModal">סגירה</button></div>`);
 }
+/* שליחה בוואטסאפ / ג׳ימייל מחלון השליחה = נשלח */
+document.addEventListener('click',x=>{const a=x.target.closest&&x.target.closest('a[data-mark]');if(!a)return;const e=ev(S.ev);if(e)setTimeout(()=>docMark(e,a.dataset.mark),400)});
 function docMark(e,kind){
  if(kind==='quote'){if(stIdx(e)<2)e.status='quote';e.quoteSentDays=0;delete e.quoteSentOn;log(e,'הצעת מחיר '+e.quoteNo+' נשלחה')}
  else{if(e.contract!=='signed')e.contract='sent';e.contractSentDays=0;delete e.contractSentOn;if(stIdx(e)<3)e.status='contract';log(e,'טופס הזמנה '+e.contractNo+' נשלח')}
