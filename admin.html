@@ -631,7 +631,7 @@ const EXP = [
 const BIZ_NO='034392076';
 const STAGES = [
  ['lead','פנייה חדשה','#c9a227'],
- ['checking','בדיקת זמינות','#3f7fbf'],
+ ['checking','התאריך פנוי · הכנת הצעה','#3f7fbf'],
  ['quote','הצעת מחיר נשלחה','#d6455d'],
  ['contract','חוזה נשלח','#e07b39'],
  ['deposit','ממתין למקדמה','#8b4fc2'],
@@ -1537,7 +1537,7 @@ function stDashTop() {
   <div class="kpi click" data-act="evf" data-k="@money" title="לרשימה"><span>הכנסות שנסגרו השנה</span><b>${stMoney(wonY.reduce((s, e) => s + stDeal(e), 0))}</b><small>עסקה ממוצעת: ${stMoney(stAvg(wonY.map(stDeal)))}</small></div>
  </div>
  <div class="kpis">
-  <div class="kpi click" data-act="evf" data-k="open" title="לרשימה"><span>בטיפול עכשיו</span><b>${open.length}</b><small>${EVENTS.filter(e => e.status === 'lead').length} חדשות · ${EVENTS.filter(e => e.status === 'checking').length} בבדיקת זמינות</small></div>
+  <div class="kpi click" data-act="evf" data-k="open" title="לרשימה"><span>בטיפול עכשיו</span><b>${open.length}</b><small>${EVENTS.filter(e => e.status === 'lead').length} חדשות · ${EVENTS.filter(e => e.status === 'checking').length} עם תאריך פנוי</small></div>
   <div class="kpi click" data-act="evf" data-k="follow" title="לרשימה" style="${fol.length ? 'border-color:var(--warn)' : ''}"><span>בפולו-אפ</span><b>${fol.length}</b><small>הצעה/חוזה ממתינים לתשובה · לא סגרו</small></div>
   <div class="kpi click" data-act="evf" data-k="ahead" title="לרשימה"><span>אירועים סגורים קדימה</span><b>${EVENTS.filter(e => days(e.date) >= 0 && stIdx(e) >= 5 && stIdx(e) < 8).length}</b><small>מקדמה התקבלה, האירוע עוד לא היה</small></div>
   <div class="kpi click" data-act="evf" data-k="lostY" title="לרשימה"><span>אבדו השנה</span><b>${yr.filter(stLost).length}</b><small>${SIDE.map(s => s[1].split(' ·')[0] + ' ' + yr.filter(e => e.status === s[0]).length).join(' · ')}</small></div>
@@ -1558,7 +1558,7 @@ function aStats() {
   const qD = list.filter(e => e.quoteSentOn).map(e => stDays(stInq(e), e.quoteSentOn)).filter(d => d != null && d >= 0);
   const cmp = (a, b) => b ? ` <small class="${a >= b ? 'stup' : 'stdn'}">${a >= b ? '▲' : '▼'} ${Math.abs(stPct(a - b, b))}%</small>` : '';
   /* משפך: כמה פניות הגיעו לכל שלב */
-  const fun = [['פנייה', 0], ['בדיקת זמינות', 1], ['הצעת מחיר', 2], ['חוזה', 3], ['ממתין למקדמה', 4], ['נסגר', 5]].map(([l, i]) => [l, list.filter(e => stMaxStage(e) >= i || (i <= 4 && stWon(e))).length]);
+  const fun = [['פנייה', 0], ['תאריך פנוי', 1], ['הצעת מחיר', 2], ['חוזה', 3], ['ממתין למקדמה', 4], ['נסגר', 5]].map(([l, i]) => [l, list.filter(e => stMaxStage(e) >= i || (i <= 4 && stWon(e))).length]);
   /* חודשים */
   const byM = Array.from({length: 12}, (_, i) => ({m: i, n: 0, w: 0, p: 0}));
   for (const e of list) { const d = stInq(e); if (d) { byM[+d.slice(5, 7) - 1].n++; if (stWon(e)) byM[+d.slice(5, 7) - 1].w++; } }
@@ -1975,7 +1975,7 @@ const ACT={
  needContact:t=>{const k=t.dataset.k;closeModal();S.evTab='details';render();toast(k==='phone'?'אין מספר טלפון בכרטיס. הוסיפו אותו כאן ונסו שוב':'אין כתובת מייל בכרטיס. הוסיפו אותה כאן ונסו שוב');setTimeout(()=>{const f=document.querySelector(`[data-f="${k}"]`);if(f){f.scrollIntoView({block:'center'});f.focus()}},80)},
  evf:t=>{const k=t.dataset.k;if(k==='@stats'){S.admin='stats';S.ev=null}else if(k==='@money'){S.admin='money';S.ev=null}else{S.evf=k||'';S.admin='events';S.ev=null}render();window.scrollTo(0,0)},
  stView:t=>{S.sv=t.dataset.v;render()},
- availOk:t=>{const e=ev(t.dataset.id||S.ev);const d=new Date();e.availOk=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;log(e,'זמינות נבדקה: התאריך פנוי');render();toast('סומן: התאריך פנוי. השלב הבא הוא הצעת מחיר')},
+ availOk:t=>{const e=ev(t.dataset.id||S.ev);const d=new Date();e.availOk=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(e.status==='lead')e.status='checking';log(e,'זמינות נבדקה: התאריך פנוי');render();toast('סומן: התאריך פנוי. השלב הבא הוא הצעת מחיר')},
  goQuote:t=>{S.ev=t.dataset.id||S.ev;S.evTab='quote';render()},
  dupOpen:()=>{const e=ev(S.ev);const others=EVENTS.filter(x=>x.id!==e.id).sort((a,b)=>String(a.client).localeCompare(String(b.client),'he'));
   openModal(`<h2 style="font-size:24px;margin-bottom:6px">כרטיס כפול או מיותר</h2><p class="muted" style="font-size:14px;margin:0 0 14px">${esc(e.client)} · ${esc(e.clientNo||'')}${e.date?' · '+esc(dshort(e.date)):''}</p>
@@ -2182,6 +2182,7 @@ function toStore(e){
   return o;
 }
 function fromStore(o){
+  if (o.availOk && o.status === 'lead') o.status = 'checking';   // התאריך נבדק ונמצא פנוי = עבר לשלב הבא
   if (!o.quote) o.quote = q('chuppah', o.lang && o.lang !== 'he' ? {basePrice:0, feeMode:true, cur:'EUR', abroad:true, soundPrice:0} : {basePrice:0, feeMode:true});   // כרטיס שהמנוע פתח
   if (!o.pay) o.pay = pay();
   for (const [k, at] of DAYF) if (o[at]) o[k] = daysSince(o[at]);

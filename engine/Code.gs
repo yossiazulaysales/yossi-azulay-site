@@ -12,7 +12,7 @@ const ADMINS = ['yossiazulaysales@gmail.com'];
 const OWNER_EMAIL = 'yossiazulaysales@gmail.com';
 const CRM_URL = 'https://yossiazulaysales.github.io/yossi-azulay-site/admin.html';
 const ROOT_FOLDER = 'מערכת ניהול – יוסי אזולאי';
-const STAGE = {lead:'פנייה חדשה',checking:'בדיקת זמינות',quote:'הצעת מחיר נשלחה',contract:'חוזה נשלח',deposit:'ממתין למקדמה',
+const STAGE = {lead:'פנייה חדשה',checking:'התאריך פנוי · הכנת הצעה',quote:'הצעת מחיר נשלחה',contract:'חוזה נשלח',deposit:'ממתין למקדמה',
   booked:'סגור · מקדמה התקבלה',prep:'הכנה לאירוע',ready:'טופס אירוע אושר',done:'האירוע בוצע',closed:'סגור סופית',
   nurture:'לא סגר',irrelevant:'לא רלוונטי',taken:'תאריך תפוס'};
 const ORDER = ['lead','checking','quote','contract','deposit','booked','prep','ready','done','closed'];
