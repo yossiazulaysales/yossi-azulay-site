@@ -3,6 +3,7 @@ Disallow: /admin.html
 Disallow: /portal.html
 Disallow: /typo-demo.html
 Disallow: /preview-noarch.html
+Disallow: /preview-colors.html
 Disallow: /wmusic/
 Disallow: /tools/
 Disallow: /engine/
