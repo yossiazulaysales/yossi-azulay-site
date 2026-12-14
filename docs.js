@@ -125,10 +125,11 @@ function quote(d,fontCss){
   <div class="lab" style="margin-top:5mm">${esc(d.cerLabel||t.cerL)}</div>${P(d.ceremony||t.cer)}`;
  const eilat=!!d.eilat&&!abroad;
  const inc=d.includes||(eilat?(L==='he'?`המחיר אינו כולל מע״מ, מאחר שאילת היא אזור פטור ממע״מ. המחיר כולל את הופעתו של יוסי אזולאי ואת נוכחות מנהל המופע.\nההגברה, הטיסות והמלון על חשבון המזמין.`:`The fee is VAT-exempt, as Eilat is a VAT-free zone, and includes Yossi Azulay's performance and the attendance of his show manager.\nSound, flights and hotel are at the client's expense.`):(abroad?T.en.inc:t.inc));
+ const sndC=d.soundClient&&!eilat&&!abroad?(L==='he'?'\nהמזמין מתחייב לספק הגברה לחופה, בהתאם למפרט הטכני שיישלח אליו.':'\nThe client undertakes to provide sound and amplification for the ceremony, in accordance with the technical rider we will send.'):'';
  const eN=+d.nights||1;
  const eTr=L==='he'?['שני כרטיסי טיסה הלוך-חזור לאילת',`שני חדרי מלון ל-${eN===1?'לילה אחד':eN+' לילות'}`,'במה, הגברה ותאורה בהתאם למפרט הטכני']:['Two round-trip flight tickets to Eilat',`Two hotel rooms for ${eN===1?'one night':eN+' nights'}`,'Stage, sound, lighting and amplification in accordance with the technical rider'];
  const eTr2=L==='he'?'כל אלה על חשבון המזמין. את הטיסות והמלון נתאם יחד איתכם לקראת האירוע.':'All of the above are at the client’s expense. Flights and hotel will be coordinated with you ahead of the event.';
- const p2=`<div class="lab" style="margin-top:4mm">${esc(t.feeL)}</div><div class="fee">${esc(money(d.fee,d.cur||(abroad?'EUR':'ILS')))}</div><div class="note">${P(L==='he'&&abroad&&!d.includes?`המחיר כולל את הופעתו של יוסי אזולאי ואת נוכחות מנהל המופע.\nהוצאות הנסיעה וההפקה אינן כלולות.`:inc)}</div>
+ const p2=`<div class="lab" style="margin-top:4mm">${esc(t.feeL)}</div><div class="fee">${esc(money(d.fee,d.cur||(abroad?'EUR':'ILS')))}</div><div class="note">${P((L==='he'&&abroad&&!d.includes?`המחיר כולל את הופעתו של יוסי אזולאי ואת נוכחות מנהל המופע.\nהוצאות הנסיעה וההפקה אינן כלולות.`:inc)+sndC)}</div>
   ${abroad?`<div class="rule"></div><div class="lab">${esc(t.trL)}</div><ul>${t.tr(d.nights).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${P(t.tr2)}`:''}
   ${eilat?`<div class="rule"></div><div class="lab">${esc(t.trL)}</div><ul>${eTr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${P(eTr2)}`:''}
   <div class="rule"></div><div class="lab">${esc(t.resL)}</div>${P(t.res)}
@@ -157,7 +158,7 @@ function orderHe(d,fontCss){
  שעת התחלת האירוע: ${blank(d.startTime,16)} &nbsp; שעת המופע: ${blank(d.showTime,16)} &nbsp; שעת סיום: ${blank(d.endTime,16)}<br>
  <u>צוות:</u> ${blank(d.team,60)}<br>
  <u>הערות:</u> ${d.notes?`<b class="fill">${esc(d.notes)}</b>`:''}<br>
- <u><b>התמורה:</b></u> המזמין ישלם לאמן עבור ההופעה, ${d.eilat?'ללא מע״מ (אילת, אזור פטור ממע״מ). ההגברה, הטיסות והמלון על חשבון המזמין. סה״כ':'בצירוף מע״מ כדין ובסה״כ'} סך של ${fee?`<span class="fee" style="font-size:inherit;margin:0"><b class="fill">${fee}</b></span> ₪`:blank('',26)}. (כשכר קבלן עצמאי המספק שירותי בידור).</div></li>
+ <u><b>התמורה:</b></u> המזמין ישלם לאמן עבור ההופעה, ${d.eilat?'ללא מע״מ (אילת, אזור פטור ממע״מ). ההגברה, הטיסות והמלון על חשבון המזמין. סה״כ':(d.soundClient?'בצירוף מע״מ כדין (ההגברה על חשבון המזמין, לפי מפרט) ובסה״כ':'בצירוף מע״מ כדין ובסה״כ')} סך של ${fee?`<span class="fee" style="font-size:inherit;margin:0"><b class="fill">${fee}</b></span> ₪`:blank('',26)}. (כשכר קבלן עצמאי המספק שירותי בידור).</div></li>
  <li><i>2.</i><div><u><b>תנאי תשלום:</b></u> חתימת הסכם זה, תשלום ופירעון המקדמה מהווים תנאי לתוקפו של הסכם זה. ככל והמזמין לא חתם על ההסכם ו/או המקדמה לא תשולם ו/או לא תיפרע, במלואה ובמועדה, לא יהיה להסכם זה שום תוקף.</div></li>
  <li><i>2.1</i><div>המזמין ישלם לאמן <b>מקדמה</b> בשיעור <b>${dep}%</b> מהתמורה במועד חתימת הסכם זה.<br>המזמין ישלם לאמן את יתרת התמורה, כתנאי לקיום ההופעה, <b>עד 5 ימים לפני האירוע,</b> ככל שיתרת התמורה לא שולמה ו/או נפרעה במועדה, האמן יהיה רשאי שלא לקיים את ההופעה, מבלי לגרוע מחובת המזמין לשלם לאמן את מלוא סכום התמורה ולמזמין לא תהיה שום עילת תביעה נגד האמן בגין אי קיום ההופעה.</div></li>
  <li><i>3.</i><div>המזמין מתחייב בזאת לספק לאמן, לצורך ההופעה, תנאים נאותים ומתאימים, לרבות נקודות חשמל תקינות, ולהעמידם לרשות האמן עד ל- 3 שעות טרם מועד האירוע.</div></li>

@@ -1855,7 +1855,7 @@ function docD(e){
  const abroad=where==='abroad',eilat=where==='eilat';
  const N=NATURE[e.etype]||NATURE.other;
  const lang=o.lang||((e.lang==='he'&&!abroad)?'he':'en');
- return {lang,abroad,eilat,where,cur:o.cur||(abroad?'EUR':'ILS'),fee:o.fee!=null?o.fee:(qt.feeMode&&qt.basePrice?qt.basePrice:''),
+ return {lang,abroad,eilat,where,soundClient:!!o.soundClient,cur:o.cur||(abroad?'EUR':'ILS'),fee:o.fee!=null?o.fee:(qt.feeMode&&qt.basePrice?qt.basePrice:''),
   depositPct:o.depositPct||(abroad?50:25),nights:o.nights||2,
   client:o.client!=null?o.client:(e.couple||e.client||''),contact:o.contact!=null?o.contact:(e.couple||e.client||''),
   company:o.company!=null?o.company:(e.ctype==='producer'?e.client:''),place:o.place!=null?o.place:([e.venue,e.city].filter(Boolean).join(', ')||(eilat?'אילת':'')),
@@ -1874,7 +1874,8 @@ function docPanel(e,kind){
   <label>סכום ${d.cur==='ILS'?(d.eilat?'(ללא מע״מ, אילת)':'(כולל מע״מ)'):''}<input class="inp" type="number" data-d="fee" value="${esc(d.fee)}"></label>
   <label>מטבע<select data-d="cur">${[['ILS','₪ שקל'],['EUR','€ יורו'],['USD','$ דולר']].map(([v,l])=>`<option value="${v}" ${d.cur===v?'selected':''}>${l}</option>`).join('')}</select></label>
   <label>מקדמה %<input class="inp" type="number" data-d="depositPct" value="${esc(d.depositPct)}"></label>
-  ${d.abroad||d.eilat?fld('nights','לילות מלון',{type:'number'}):''}</div>
+  ${d.abroad||d.eilat?fld('nights','לילות מלון',{type:'number'}):''}
+  <label class="row" style="gap:8px;align-self:end"><input type="checkbox" data-d="soundClient" ${d.soundClient||d.eilat||d.abroad?'checked':''} ${d.eilat||d.abroad?'disabled':''}> ההגברה על המזמין, לפי מפרט</label></div>
   ${d.eilat?'<p class="muted" style="font-size:14px;margin:6px 0 0">אילת: ההצעה תציין שהמחיר ללא מע״מ, ושההגברה, הטיסות והמלון על חשבון המזמין.</p>':''}`;
  const qf=`<div class="fields">${fld('client','עבור (שמות הזוג / הלקוח)')}${fld('company','חברת הפקה (אם יש)')}${fld('contact','פנייה אישית ("שלום ...")')}${fld('place','מקום, כפי שיופיע במסמך')}${fld('title','כותרת (ריק = לפי סוג האירוע)',{wide:true})}</div>`;
  const of=`<div class="fields">${fld('client','המזמין')}${fld('idno',d.lang==='he'?'ת.ז / ח.פ':'מספר דרכון')}
